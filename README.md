@@ -7,7 +7,7 @@
 
 ## Purpose
 
-CampusHub is an AI-powered smart campus platform. This repository currently provides the production-grade backend foundation only, using Java 21, Spring Boot 3.x, Maven, PostgreSQL, Redis, Flyway, Spring Security, Swagger, Actuator, Docker, and GitHub Actions.
+CampusHub is an AI-powered smart campus platform. This repository currently provides the production-grade backend foundation only, using Java 25, Spring Boot 3.x, Maven, PostgreSQL, Redis, Flyway, Spring Security, Swagger, Actuator, Docker, and GitHub Actions.
 
 ## Package Structure
 
