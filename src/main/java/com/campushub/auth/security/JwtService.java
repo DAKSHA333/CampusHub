@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.Objects;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Generates and validates CampusHub JWTs.
@@ -146,6 +147,7 @@ public class JwtService {
         return Jwts.builder()
                 .subject(userDetails.getUsername())
                 .issuer(jwtProperties.getIssuer())
+                .id(UUID.randomUUID().toString())
                 .issuedAt(Date.from(issuedAt))
                 .expiration(Date.from(expiration))
                 .claims(Map.of(

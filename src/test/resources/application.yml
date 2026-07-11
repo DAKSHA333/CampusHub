@@ -19,3 +19,10 @@ spring:
 logging:
   level:
     root: WARN
+
+app:
+  jwt:
+    secret: 4a9f2b6d8c1e5f7a9b3d6e8f1c2a4b6d8e0f2a4b6d8e1f3a5c7d9e2f4b6a8c1
+    issuer: CampusHubTest
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
