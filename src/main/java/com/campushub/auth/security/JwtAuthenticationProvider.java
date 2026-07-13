@@ -44,6 +44,10 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
             throw new InvalidJwtException("JWT token is invalid");
         }
 
+        if (!userDetails.isEnabled()) {
+            throw new InvalidJwtException("JWT token is invalid");
+        }
+
         return new JwtAuthenticationToken(userDetails, token, userDetails.getAuthorities());
     }
 

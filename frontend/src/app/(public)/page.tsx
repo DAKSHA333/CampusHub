@@ -1,0 +1,43 @@
+import Link from "next/link";
+
+const highlights = [
+  ["Find trusted context", "Browse professors, courses, reviews, and rating summaries once feature pages are connected."],
+  ["Prepare for placements", "Explore companies and interview experiences through the backend APIs already available."],
+  ["Keep quality high", "Reporting, moderation, and admin safeguards are ready for role-aware workflows."]
+];
+
+export default function LandingPage() {
+  return (
+    <div className="space-y-16">
+      <section className="grid gap-10 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-campushub-teal">CampusHub V1</p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-tight text-slate-950 sm:text-5xl">
+            One academic workspace for reviews, courses, and placement stories.
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">
+            The frontend foundation is ready to connect to the Spring Boot API without inventing contracts or exposing secrets in browser code.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link className="rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal" href="/professors">
+              Browse professors
+            </Link>
+            <Link className="rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal" href="/placement">
+              View placement
+            </Link>
+          </div>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="grid gap-4">
+            {highlights.map(([title, description]) => (
+              <article className="rounded-md border border-slate-200 p-4" key={title}>
+                <h2 className="font-semibold text-slate-950">{title}</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

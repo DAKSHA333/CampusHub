@@ -40,4 +40,11 @@ public interface AuthenticationService {
      * @param request refresh token payload
      */
     void logout(RefreshTokenRequest request);
+
+    /**
+     * Returns the configured refresh-token lifetime.
+     *
+     * @return refresh-token lifetime in seconds
+     */
+    long getRefreshTokenTtlSeconds();
 }

@@ -155,6 +155,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
 
         User user = storedToken.getUser();
+        if (!user.isEnabled()) {
+            storedToken.setRevoked(true);
+            refreshTokenRepository.save(storedToken);
+            throw new InvalidJwtException("Refresh token is revoked");
+        }
         UserPrincipal principal = new UserPrincipal(user);
 
         storedToken.setRevoked(true);
@@ -180,6 +185,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             refreshToken.setRevoked(true);
             refreshTokenRepository.save(refreshToken);
         });
+    }
+
+    @Override
+    public long getRefreshTokenTtlSeconds() {
+        return jwtService.getRefreshTokenTtlSeconds();
     }
 
     private void persistRefreshToken(User user, String refreshToken) {

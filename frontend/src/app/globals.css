@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-campushub-bg: #f7faf9;
+  --color-campushub-teal: #0f766e;
+  --color-campushub-gold: #b7791f;
+  --color-campushub-ink: #0f172a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--color-campushub-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

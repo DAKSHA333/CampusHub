@@ -2,9 +2,12 @@ package com.campushub.auth.service;
 
 import com.campushub.auth.dto.AuthenticationResponse;
 import com.campushub.auth.dto.LoginRequest;
+import com.campushub.auth.dto.RefreshTokenRequest;
 import com.campushub.auth.dto.RegisterRequest;
+import com.campushub.auth.entity.RefreshToken;
 import com.campushub.auth.entity.Role;
 import com.campushub.auth.exception.DuplicateEmailException;
+import com.campushub.auth.exception.InvalidJwtException;
 import com.campushub.auth.security.JwtService;
 import com.campushub.auth.security.UserPrincipal;
 import com.campushub.auth.repository.RefreshTokenRepository;
@@ -174,5 +177,32 @@ class AuthenticationServiceImplTest {
         assertThat(response.refreshToken()).isEqualTo("refresh-token");
         verify(refreshTokenRepository).deleteByUser_Id(1L);
         verify(refreshTokenRepository).save(any());
+    }
+
+    @Test
+    void refreshShouldRejectSuspendedUserAndRevokeStoredToken() {
+        User user = new User();
+        user.setEmail("jane.student@campushub.edu");
+        user.setFullName("Jane Student");
+        user.setPassword("encoded-password");
+        user.setRole(Role.STUDENT);
+        user.setEnabled(false);
+
+        RefreshToken storedToken = new RefreshToken();
+        storedToken.setUser(user);
+        storedToken.setTokenHash("hash");
+        storedToken.setExpiresAt(Instant.now().plusSeconds(300));
+        storedToken.setRevoked(false);
+
+        when(jwtService.isTokenExpired("refresh-token")).thenReturn(false);
+        when(jwtService.extractTokenType("refresh-token")).thenReturn("refresh");
+        when(refreshTokenRepository.findByTokenHash(any())).thenReturn(Optional.of(storedToken));
+
+        assertThatThrownBy(() -> authenticationService.refresh(new RefreshTokenRequest("refresh-token")))
+                .isInstanceOf(InvalidJwtException.class)
+                .hasMessage("Refresh token is revoked");
+
+        assertThat(storedToken.isRevoked()).isTrue();
+        verify(refreshTokenRepository).save(storedToken);
     }
 }

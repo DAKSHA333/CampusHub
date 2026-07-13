@@ -24,9 +24,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.Instant;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -53,6 +56,7 @@ class AuthenticationControllerTest {
     @Test
     void registerShouldReturnCreatedResponseEnvelope() throws Exception {
         when(authenticationService.register(any(RegisterRequest.class))).thenReturn(sampleAuthenticationResponse());
+        when(authenticationService.getRefreshTokenTtlSeconds()).thenReturn(604800L);
 
         mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -70,12 +74,17 @@ class AuthenticationControllerTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message").value("User registered successfully"))
                 .andExpect(jsonPath("$.data.accessToken").value("access-token"))
+                .andExpect(jsonPath("$.data.refreshToken").value(nullValue()))
+                .andExpect(header().string("Set-Cookie", containsString("campushub_refresh=refresh-token")))
+                .andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
+                .andExpect(header().string("Set-Cookie", containsString("SameSite=Lax")))
                 .andExpect(jsonPath("$.data.user.email").value("jane.student@campushub.edu"));
     }
 
     @Test
     void loginShouldReturnOkResponseEnvelope() throws Exception {
         when(authenticationService.login(any(LoginRequest.class))).thenReturn(sampleAuthenticationResponse());
+        when(authenticationService.getRefreshTokenTtlSeconds()).thenReturn(604800L);
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -88,7 +97,10 @@ class AuthenticationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message").value("Login successful"))
-                .andExpect(jsonPath("$.data.refreshToken").value("refresh-token"));
+                .andExpect(jsonPath("$.data.refreshToken").value(nullValue()))
+                .andExpect(header().string("Set-Cookie", containsString("campushub_refresh=refresh-token")))
+                .andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
+                .andExpect(header().string("Set-Cookie", containsString("SameSite=Lax")));
     }
 
     private AuthenticationResponse sampleAuthenticationResponse() {

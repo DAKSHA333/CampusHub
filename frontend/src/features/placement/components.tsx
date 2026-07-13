@@ -1,0 +1,84 @@
+import Link from "next/link";
+import type { Company, PlacementEntry, PlacementEntryType } from "@/types/placement";
+
+export const placementEntryTypes: PlacementEntryType[] = ["OA", "INTERVIEW", "EXPERIENCE"];
+
+export function CompanyCard({ company }: { company: Company }) {
+  return (
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-950">
+            <Link className="rounded-sm hover:text-campushub-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal" href={`/placement/companies/${company.id}`}>
+              {company.name}
+            </Link>
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">{company.industry ?? "Industry not listed"}</p>
+          {company.description ? <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{company.description}</p> : null}
+        </div>
+        <span className="w-fit rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600">
+          {company.active ? "Active" : "Inactive"}
+        </span>
+      </div>
+    </article>
+  );
+}
+
+export function PlacementEntryCard({ entry }: { entry: PlacementEntry }) {
+  return (
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold uppercase text-campushub-teal">{entry.entryType}</p>
+          <h2 className="mt-1 text-lg font-semibold text-slate-950">
+            <Link className="rounded-sm hover:text-campushub-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal" href={`/placement/entries/${entry.id}`}>
+              {entry.title}
+            </Link>
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">{compact([entry.company.name, entry.role, entry.graduationYear ? String(entry.graduationYear) : null])}</p>
+        </div>
+        <span className="w-fit rounded-full bg-campushub-teal/10 px-3 py-1 text-sm font-semibold text-campushub-teal">
+          {entry.helpfulCount} helpful
+        </span>
+      </div>
+      <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-700">{entry.content}</p>
+      <dl className="mt-4 grid gap-2 text-sm text-slate-600 sm:grid-cols-3">
+        <div><dt className="font-medium text-slate-950">Difficulty</dt><dd>{entry.difficulty ?? "Not provided"}</dd></div>
+        <div><dt className="font-medium text-slate-950">Status</dt><dd>{entry.status}</dd></div>
+        <div><dt className="font-medium text-slate-950">Posted</dt><dd>{formatDate(entry.createdAt)}</dd></div>
+      </dl>
+    </article>
+  );
+}
+
+export function EntryTypeSelect({ value, onChange, includeAll = false, label = "Entry type" }: { value: string; onChange: (value: string) => void; includeAll?: boolean; label?: string }) {
+  return (
+    <label className="block">
+      <span className="text-sm font-medium text-slate-800">{label}</span>
+      <select className="mt-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20" onChange={(event) => onChange(event.target.value)} value={value}>
+        {includeAll ? <option value="">All types</option> : <option value="">Select type</option>}
+        {placementEntryTypes.map((type) => <option key={type} value={type}>{type}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function DifficultySelect({ value, onChange, includeAll = false, label = "Difficulty" }: { value: string; onChange: (value: string) => void; includeAll?: boolean; label?: string }) {
+  return (
+    <label className="block">
+      <span className="text-sm font-medium text-slate-800">{label}</span>
+      <select className="mt-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20" onChange={(event) => onChange(event.target.value)} value={value}>
+        {includeAll ? <option value="">Any difficulty</option> : <option value="">Not provided</option>}
+        {[1, 2, 3, 4, 5].map((difficulty) => <option key={difficulty} value={difficulty}>{difficulty}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function formatDate(value: string): string {
+  return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(value));
+}
+
+function compact(values: Array<string | null | undefined>): string {
+  return values.filter(Boolean).join(" - ") || "Details not available";
+}

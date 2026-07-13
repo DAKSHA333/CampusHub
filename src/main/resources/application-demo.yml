@@ -1,0 +1,9 @@
+app:
+  demo:
+    seed:
+      enabled: ${APP_DEMO_SEED_ENABLED:true}
+      password: ${APP_DEMO_PASSWORD:CampusHubDemo123!}
+
+logging:
+  level:
+    com.campushub.config.DemoDataSeeder: INFO

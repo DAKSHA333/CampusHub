@@ -6,6 +6,7 @@ package com.campushub.auth.entity;
 public enum Role {
     STUDENT,
     FACULTY,
+    MODERATOR,
     ADMIN;
 
     /**

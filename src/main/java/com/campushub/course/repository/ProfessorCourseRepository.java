@@ -27,4 +27,13 @@ public interface ProfessorCourseRepository extends JpaRepository<ProfessorCourse
      * @return matching assignments
      */
     Page<ProfessorCourse> findByCourse_Id(Long courseId, Pageable pageable);
+
+    /**
+     * Checks whether a course is associated with a professor.
+     *
+     * @param professorId professor identifier
+     * @param courseId course identifier
+     * @return true when the association exists
+     */
+    boolean existsByProfessor_IdAndCourse_Id(Long professorId, Long courseId);
 }
