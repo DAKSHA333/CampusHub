@@ -39,6 +39,39 @@ Do not commit exported OpenAPI unless the team wants a frozen contract snapshot 
 | GET | `/api/v1/courses` | Public | Pageable; optional department/search filters. |
 | GET | `/api/v1/courses/{id}` | Public | Course detail. |
 
+## Feature Flags
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/features` | Public | Safe module availability flags used by frontend navigation. |
+
+## Notes
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/notes` | Public | Pageable active notes; optional courseId/search/fileType filters. |
+| GET | `/api/v1/notes/{id}` | Public | Active note metadata. |
+| POST | `/api/v1/notes` | Verified authenticated | Create note metadata for an existing course. |
+| PUT | `/api/v1/notes/{id}` | Uploader, MODERATOR, or ADMIN | Update note metadata. |
+| DELETE | `/api/v1/notes/{id}` | Uploader, MODERATOR, or ADMIN | Soft-removes the note. |
+| POST | `/api/v1/notes/{id}/ratings` | Verified authenticated | Create or update current user's rating. |
+| PUT | `/api/v1/notes/{id}/ratings` | Verified authenticated | Update current user's rating. |
+| POST | `/api/v1/notes/{id}/downloads` | Verified authenticated | Records download audit row and returns file URL. |
+
+## Events
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/events` | Public | Pageable upcoming events by default; optional from/to/status/search filters. |
+| GET | `/api/v1/events/{id}` | Public | Event detail with safe RSVP summary. |
+| POST | `/api/v1/events` | Verified authenticated | Create event; organizer is current user. |
+| PUT | `/api/v1/events/{id}` | Organizer, MODERATOR, or ADMIN | Update event. |
+| DELETE | `/api/v1/events/{id}` | Organizer, MODERATOR, or ADMIN | Cancels event without hard deletion. |
+| POST | `/api/v1/events/{id}/rsvps` | Verified authenticated | RSVP if event is open and capacity remains. |
+| DELETE | `/api/v1/events/{id}/rsvps/me` | Verified authenticated | Cancels current user's RSVP. |
+| GET | `/api/v1/events/{id}/rsvps` | Organizer, MODERATOR, or ADMIN | Detailed RSVP list. |
+| GET | `/api/v1/users/me/events` | Authenticated | Events organized by current user. |
+
 ## Reviews
 
 | Method | Path | Access | Notes |
@@ -69,6 +102,21 @@ Do not commit exported OpenAPI unless the team wants a frozen contract snapshot 
 | POST | `/api/v1/placement/entries/{entryId}/helpful` | Authenticated | Idempotently adds current user's vote. |
 | DELETE | `/api/v1/placement/entries/{entryId}/helpful` | Authenticated | Idempotently removes current user's vote. |
 | GET | `/api/v1/placement/entries/{entryId}/helpful` | Public | Count plus current-user state when authenticated. |
+
+## Marketplace
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v1/marketplace/listings` | Public | Pageable active listings by default; optional category/condition/price/location/search/status filters. |
+| GET | `/api/v1/marketplace/listings/{id}` | Public | Listing detail; contact value is redacted unless current user is verified. |
+| POST | `/api/v1/marketplace/listings` | Verified authenticated | Create listing; seller is current user. |
+| PUT | `/api/v1/marketplace/listings/{id}` | Seller, MODERATOR, or ADMIN | Update listing. |
+| DELETE | `/api/v1/marketplace/listings/{id}` | Seller, MODERATOR, or ADMIN | Closes listing without hard deletion. |
+| PATCH | `/api/v1/marketplace/listings/{id}/status` | Seller, MODERATOR, or ADMIN | Sets ACTIVE/SOLD/CLOSED/REMOVED. |
+| POST | `/api/v1/marketplace/listings/{id}/favorites` | Verified authenticated | Idempotently favorites listing. |
+| DELETE | `/api/v1/marketplace/listings/{id}/favorites` | Verified authenticated | Idempotently removes favorite. |
+| GET | `/api/v1/users/me/marketplace-listings` | Authenticated | Current user's listings. |
+| GET | `/api/v1/users/me/marketplace-favorites` | Authenticated | Current user's favorite listings. |
 
 ## Reports
 
@@ -111,3 +159,4 @@ Common representative responses:
 - `403`: Authenticated but not authorized.
 - `404`: Resource not found.
 - `409`: Duplicate or state conflict.
+- `503`: Feature disabled.

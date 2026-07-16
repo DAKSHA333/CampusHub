@@ -83,3 +83,14 @@ app:
       secure: ${APP_REFRESH_COOKIE_SECURE:false}
       same-site: ${APP_REFRESH_COOKIE_SAME_SITE:Lax}
       domain: ${APP_REFRESH_COOKIE_DOMAIN:}
+  features:
+    notes: ${APP_FEATURES_NOTES:true}
+    events: ${APP_FEATURES_EVENTS:true}
+    marketplace: ${APP_FEATURES_MARKETPLACE:true}
+    community: ${APP_FEATURES_COMMUNITY:false}
+    confessions: ${APP_FEATURES_CONFESSIONS:false}
+    resume-builder: ${APP_FEATURES_RESUME_BUILDER:false}
+    lost-and-found: ${APP_FEATURES_LOST_AND_FOUND:false}
+    ai-summaries: ${APP_FEATURES_AI_SUMMARIES:false}
+    semantic-search: ${APP_FEATURES_SEMANTIC_SEARCH:false}
+    notifications: ${APP_FEATURES_NOTIFICATIONS:false}

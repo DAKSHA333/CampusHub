@@ -14,6 +14,10 @@ Students need one trusted place to discover professors and courses, share review
 - Professor reviews: create, browse, update, delete, rating summary
 - Placement hub: company directory and placement-entry CRUD
 - Helpful votes for placement entries
+- Notes repository: public browsing, verified-user note metadata creation, ratings, download audit tracking, and soft removal
+- Events and RSVP: public event browsing, verified-user event creation/RSVP, organizer/moderator/admin cancellation
+- Marketplace: public listing browsing, verified-user listing/favorite workflows, seller contact redaction for anonymous users
+- Feature flags: public `/api/v1/features` endpoint and module-level enable/disable guards
 - User reporting for reviews and placement entries
 - Moderator report queue and resolution
 - Admin user management and analytics dashboard
@@ -21,7 +25,7 @@ Students need one trusted place to discover professors and courses, share review
 
 ## Deferred V2 Modules
 
-The following are intentionally out of V1 scope: community feed, notes marketplace, events, marketplace, notifications, AI summaries, recommendation engines, advanced moderation automation, payment flows, and mobile apps.
+The following are intentionally out of V1 scope: community feed, anonymous confessions, resume builder, lost and found, notifications, AI summaries, semantic search, recommendation engines, advanced moderation automation, payment flows, and mobile apps.
 
 ## Technology Stack
 
@@ -152,6 +156,7 @@ See [deployment-guide.md](docs/deployment-guide.md) for provider-specific notes.
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
 - Health: `http://localhost:8080/actuator/health`
+- Feature flags: `http://localhost:8080/api/v1/features`
 
 ## CI Overview
 

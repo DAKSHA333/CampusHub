@@ -4,6 +4,7 @@ import com.campushub.auth.exception.ExpiredJwtException;
 import com.campushub.auth.exception.InvalidCredentialsException;
 import com.campushub.auth.exception.InvalidJwtException;
 import com.campushub.common.ApiResponse;
+import com.campushub.features.FeatureDisabledException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -82,6 +83,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleForbidden(ForbiddenException exception) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.error(exception.getMessage(), List.of(exception.getMessage())));
+    }
+
+    /**
+     * Handles disabled feature requests.
+     *
+     * @param exception disabled feature exception
+     * @return standardized API error response
+     */
+    @ExceptionHandler(FeatureDisabledException.class)
+    public ResponseEntity<ApiResponse<Void>> handleFeatureDisabled(FeatureDisabledException exception) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ApiResponse.error(exception.getMessage(), List.of("FEATURE_DISABLED")));
     }
 
     /**

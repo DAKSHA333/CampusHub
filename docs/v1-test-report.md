@@ -1,6 +1,6 @@
 # CampusHub V1 Release-Candidate Test Report
 
-Date: 2026-07-13
+Date: 2026-07-16
 Environment: Windows 11, Java 25.0.3, Maven 3.9.16, Node 24.14.0, npm 11.9.0, PostgreSQL 18.4 local, Docker CLI installed but Docker Desktop Linux engine unavailable.
 
 Release classification: READY WITH KNOWN LIMITATIONS.
@@ -9,8 +9,8 @@ Release classification: READY WITH KNOWN LIMITATIONS.
 
 | Command | Result |
 | --- | --- |
-| `mvn test` | Passed: 152 tests, 0 failures, 0 errors |
-| `mvn package` | Passed: 152 tests, jar built |
+| `mvn test` | Passed: 156 tests, 0 failures, 0 errors |
+| `mvn package` | Passed: 156 tests, jar built |
 | `mvn "-Dtest=V1WorkflowSmokeTest" test` | Passed |
 
 ## Frontend
@@ -20,7 +20,7 @@ Release classification: READY WITH KNOWN LIMITATIONS.
 | `npm ci` | Passed; reported 2 moderate advisories |
 | `npm run lint` | Passed |
 | `npm run typecheck` | Passed |
-| `npm test` | Passed: 21 test files, 100 tests |
+| `npm test` | Passed: 21 test files, 101 tests |
 | `npm run build` | Passed with Next.js 16.2.10 |
 
 ## Production Smoke
@@ -35,8 +35,8 @@ Release classification: READY WITH KNOWN LIMITATIONS.
 ## Migration Verification
 
 - Local production-profile startup connected to PostgreSQL 18.4.
-- Flyway validated 2 migrations.
-- Flyway applied pending V2 migration to the local database in the deployment-prep pass.
+- Flyway validated 4 migrations in automated tests.
+- Release 1 adds `V4__release_1_core_expansion.sql` for notes, events, marketplace, and feature flags.
 - Warning: current Flyway version reports PostgreSQL 18.4 as newer than its latest tested PostgreSQL support.
 
 ## Demo-Profile Verification
@@ -72,6 +72,7 @@ Automated backend smoke covers:
 - Report creation
 - Moderator resolution
 - Admin analytics
+- Feature-flag service
 - Student forbidden from admin analytics
 - Suspended login rejection
 - Logout refresh-token revocation
@@ -98,6 +99,7 @@ Browser Playwright E2E was not added; this remains deferred.
 - npm audit reports 2 moderate advisories from Next/PostCSS; no high/critical advisories under `npm audit --audit-level=high`.
 - Docker build was attempted but Docker Desktop Linux engine was unavailable: `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`.
 - Refresh-token storage blocker is resolved: refresh tokens are sent as HttpOnly cookies, while the frontend stores only the short-lived access-token session snapshot.
+- Release 1 browser E2E coverage is not implemented; frontend validation is currently lint/typecheck/unit/build.
 - Some Spring Security entry-point responses are not wrapped in the standard `ApiResponse`.
 - Flyway warns that PostgreSQL 18.4 is newer than the latest tested PostgreSQL version for the current Flyway release.
 

@@ -13,6 +13,10 @@
 | Placement company directory | Passed | Passed | Passed | Passed locally through backend smoke | Public read. |
 | Placement entry create/browse/update/delete | Passed | Passed | Passed | Passed locally through backend smoke | Owner-only writes. |
 | Helpful voting | Passed | Passed | Passed | Passed locally through backend smoke | Duplicate add/remove are idempotent. |
+| Notes repository | Passed | Passed | Passed | Build verified; browser smoke pending | Release 1 adds metadata-only note uploads, ratings, downloads, and soft removal. |
+| Events and RSVP | Passed | Passed | Passed | Build verified; browser smoke pending | Release 1 adds event creation, RSVP/cancel RSVP, capacity checks, and soft cancellation. |
+| Marketplace | Passed | Passed | Passed | Build verified; browser smoke pending | Release 1 adds listings, images, favorites, owner controls, and contact redaction. |
+| Feature flags | Passed | Passed | Passed | Build verified; browser smoke pending | `/api/v1/features` drives navigation visibility. |
 | User content reporting | Passed | Passed | Passed | Passed locally through backend smoke | REVIEW and PLACEMENT_ENTRY targets. |
 | Moderator queue/resolution | Passed | Passed | Passed | Passed locally through backend smoke | MODERATOR or ADMIN. |
 | Admin user management | Passed | Passed | Passed | Not browser-verified in this pass | Backend/controller/frontend tests exist. |
@@ -21,6 +25,6 @@
 | CI workflow | Configured | Configured | YAML parsed locally | Not run on GitHub in this pass | Requires push to GitHub. |
 | Docker backend image | Configured | N/A | Not run | Blocked locally | Docker Desktop engine was unavailable. |
 | Demo data | Passed | N/A | Passed by demo-profile startup | Passed through local seed/login check | Explicit `demo & !prod` profile only. |
-| Browser E2E | Not implemented | Not implemented | Not run | Not run | Backend smoke covers API workflow; browser E2E deferred. |
+| Browser E2E | Not implemented | Not implemented | Not run | Not run | Backend smoke covers prior API workflow; browser E2E for Release 1 modules deferred. |
 
 Status meanings: Passed means implemented and verified in the current local environment or existing automated tests. Not run means no claim is made.

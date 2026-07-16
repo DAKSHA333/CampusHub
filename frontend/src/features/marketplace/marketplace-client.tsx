@@ -1,0 +1,69 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/status";
+import { PaginationControls } from "@/features/academics/components";
+import { listMarketplaceListings, listMyMarketplaceFavorites, listMyMarketplaceListings } from "@/lib/api/marketplace";
+import type { PageResponse } from "@/types/api";
+import type { MarketplaceListing } from "@/types/release1";
+
+type Mode = "public" | "mine" | "favorites";
+
+export function MarketplaceClient({ mode = "public" }: { mode?: Mode }) {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [state, setState] = useState<{ loading: boolean; error: string | null; data: PageResponse<MarketplaceListing> | null }>({ loading: true, error: null, data: null });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = mode === "mine" ? listMyMarketplaceListings : mode === "favorites" ? listMyMarketplaceFavorites : listMarketplaceListings;
+    setState((current) => ({ ...current, loading: true, error: null }));
+    load({ search, page, size: 12 }, controller.signal)
+      .then((data) => setState({ loading: false, error: null, data }))
+      .catch((error: unknown) => !controller.signal.aborted && setState({ loading: false, error: error instanceof Error ? error.message : "Unable to load listings", data: null }));
+    return () => controller.abort();
+  }, [mode, page, search]);
+
+  const title = mode === "mine" ? "My Listings" : mode === "favorites" ? "Favorite Listings" : "Marketplace";
+  return (
+    <div className="space-y-6">
+      <PageHeader title={title} description="Buy, sell, and discover student marketplace listings with safe contact controls." />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <label className="block sm:min-w-80"><span className="text-sm font-medium text-slate-800">Search listings</span><input className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" onChange={(event) => { setSearch(event.target.value); setPage(0); }} value={search} /></label>
+        <Link className="rounded-md bg-slate-950 px-4 py-2 text-center text-sm font-semibold text-white" href="/marketplace/new">Create listing</Link>
+      </div>
+      {state.loading ? <LoadingState label="Loading marketplace listings" /> : null}
+      {state.error ? <ErrorState title="Could not load listings" description={state.error} /> : null}
+      {!state.loading && !state.error && state.data?.content.length === 0 ? <EmptyState title="No listings found" description="Try a broader search or create a listing." /> : null}
+      {state.data && state.data.content.length > 0 ? (
+        <section className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-3">
+            {state.data.content.map((listing) => <ListingCard listing={listing} key={listing.id} />)}
+          </div>
+          <PaginationControls page={state.data.page} totalPages={state.data.totalPages} first={state.data.first} last={state.data.last} onPageChange={setPage} label="Marketplace pagination" />
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+export function ListingCard({ listing }: { listing: MarketplaceListing }) {
+  return (
+    <article className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+      <div className="aspect-[4/3] bg-slate-100">
+        {listing.imageUrls[0] ? <img alt="" className="h-full w-full object-cover" src={listing.imageUrls[0]} /> : null}
+      </div>
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-semibold text-slate-950"><Link href={`/marketplace/${listing.id}`}>{listing.title}</Link></h2>
+          <span className="rounded-full border border-slate-200 px-2 py-1 text-xs text-slate-600">{listing.status}</span>
+        </div>
+        <p className="mt-2 text-sm text-slate-600">{listing.category} - {listing.condition}</p>
+        <p className="mt-3 text-lg font-semibold text-slate-950">{listing.currency} {Number(listing.price).toFixed(2)}</p>
+        <p className="mt-2 text-sm text-slate-600">{listing.favoriteCount} favorites</p>
+      </div>
+    </article>
+  );
+}

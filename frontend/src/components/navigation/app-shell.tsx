@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type React from "react";
 import { useAuth } from "@/lib/auth/auth-context";
 import { visibleNavigationItems } from "@/components/navigation/nav-config";
+import { getFeatureFlags } from "@/lib/api/features";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -17,8 +18,17 @@ export function AppShell({ children }: AppShellProps) {
   const router = useRouter();
   const auth = useAuth();
   const [open, setOpen] = useState(false);
+  const [features, setFeatures] = useState<Record<string, boolean>>({});
   const role = auth.session?.user.role;
-  const items = visibleNavigationItems(role);
+  const items = visibleNavigationItems(role, features);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getFeatureFlags(controller.signal)
+      .then((response) => setFeatures(response.features))
+      .catch(() => setFeatures({}));
+    return () => controller.abort();
+  }, []);
 
   async function handleLogout() {
     await auth.logout();

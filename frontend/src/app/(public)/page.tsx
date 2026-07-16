@@ -1,9 +1,10 @@
 import Link from "next/link";
 
 const highlights = [
-  ["Find trusted context", "Browse professors, courses, reviews, and rating summaries once feature pages are connected."],
-  ["Prepare for placements", "Explore companies and interview experiences through the backend APIs already available."],
-  ["Keep quality high", "Reporting, moderation, and admin safeguards are ready for role-aware workflows."]
+  ["Find trusted context", "Browse professors, courses, reviews, and rating summaries."],
+  ["Share study material", "Use the Notes Repository for file metadata, ratings, and verified-user downloads."],
+  ["Join campus activity", "Discover events and RSVP from one workspace."],
+  ["Trade safely", "Browse student marketplace listings with protected contact details."]
 ];
 
 export default function LandingPage() {
@@ -24,6 +25,9 @@ export default function LandingPage() {
             </Link>
             <Link className="rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal" href="/placement">
               View placement
+            </Link>
+            <Link className="rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal" href="/notes">
+              Open notes
             </Link>
           </div>
         </div>
