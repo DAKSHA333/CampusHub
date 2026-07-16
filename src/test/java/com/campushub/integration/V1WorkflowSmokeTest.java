@@ -137,6 +137,10 @@ class V1WorkflowSmokeTest {
         assertThat(refreshCookie).isNotNull();
         assertThat(refreshCookie.isHttpOnly()).isTrue();
 
+        User smokeStudent = userRepository.findByEmailIgnoreCase("smoke.student@example.com").orElseThrow();
+        smokeStudent.setVerified(true);
+        userRepository.saveAndFlush(smokeStudent);
+
         var refreshResult = mockMvc.perform(post("/auth/refresh")
                         .cookie(refreshCookie))
                 .andExpect(status().isOk())

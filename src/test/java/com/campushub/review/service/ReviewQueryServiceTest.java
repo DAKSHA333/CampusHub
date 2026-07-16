@@ -76,7 +76,7 @@ class ReviewQueryServiceTest {
                 .thenReturn(new ReviewRepository.ReviewRatingSummaryProjection() {
                     @Override
                     public long getTotalReviewCount() {
-                        return 3;
+                        return 5;
                     }
 
                     @Override
@@ -92,7 +92,8 @@ class ReviewQueryServiceTest {
 
         var summary = reviewQueryService.getProfessorRatingSummary(10L);
 
-        assertThat(summary.totalReviewCount()).isEqualTo(3);
+        assertThat(summary.totalReviewCount()).isEqualTo(5);
+        assertThat(summary.ratingsAvailable()).isTrue();
         assertThat(summary.averageOverallRating()).hasToString("4.34");
         assertThat(summary.averageDifficulty()).hasToString("2.68");
         assertThat(summary.averageTeachingQuality()).isNull();
@@ -123,7 +124,8 @@ class ReviewQueryServiceTest {
         var summary = reviewQueryService.getProfessorRatingSummary(10L);
 
         assertThat(summary.totalReviewCount()).isZero();
-        assertThat(summary.averageOverallRating()).hasToString("0.00");
-        assertThat(summary.averageDifficulty()).hasToString("0.00");
+        assertThat(summary.ratingsAvailable()).isFalse();
+        assertThat(summary.averageOverallRating()).isNull();
+        assertThat(summary.averageDifficulty()).isNull();
     }
 }

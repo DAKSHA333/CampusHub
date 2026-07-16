@@ -93,6 +93,7 @@ class ReviewControllerTest {
         when(reviewQueryService.getProfessorRatingSummary(10L)).thenReturn(new RatingSummaryResponse(
                 10L,
                 2L,
+                true,
                 new BigDecimal("4.50"),
                 new BigDecimal("3.50"),
                 null,
@@ -109,6 +110,7 @@ class ReviewControllerTest {
         mockMvc.perform(get("/api/v1/professors/10/rating-summary"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalReviewCount").value(2))
+                .andExpect(jsonPath("$.data.ratingsAvailable").value(true))
                 .andExpect(jsonPath("$.data.averageOverallRating").value(4.50))
                 .andExpect(jsonPath("$.data.averageTeachingQuality").doesNotExist());
     }

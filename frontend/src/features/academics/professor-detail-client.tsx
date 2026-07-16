@@ -415,10 +415,11 @@ function RatingSummaryPanel({ summary }: { summary: RatingSummary }) {
   const hasReviews = summary.totalReviewCount > 0;
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-      {!hasReviews ? <p className="text-sm text-slate-600">No approved reviews yet. The backend returns 0.00 averages for an empty summary.</p> : null}
+      {!hasReviews ? <p className="text-sm text-slate-600">No approved reviews yet.</p> : null}
+      {hasReviews && !summary.ratingsAvailable ? <p className="text-sm text-slate-600">Not enough data yet. Public aggregate scores appear after 5 approved reviews.</p> : null}
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <RatingMetric label="Overall rating" tone="positive" value={summary.averageOverallRating} />
-        <RatingMetric label="Difficulty" tone="neutral" value={summary.averageDifficulty} />
+        <RatingMetric label="Overall rating" tone="positive" unavailableLabel="Not enough data yet" value={summary.averageOverallRating} />
+        <RatingMetric label="Difficulty" tone="neutral" unavailableLabel="Not enough data yet" value={summary.averageDifficulty} />
         <RatingMetric label="Teaching quality" tone="unavailable" value={summary.averageTeachingQuality} />
         <RatingMetric label="Attendance strictness" tone="unavailable" value={summary.averageAttendanceStrictness} />
       </div>
@@ -427,12 +428,12 @@ function RatingSummaryPanel({ summary }: { summary: RatingSummary }) {
   );
 }
 
-function RatingMetric({ label, value, tone }: { label: string; value: string | number | null; tone: "positive" | "neutral" | "unavailable" }) {
+function RatingMetric({ label, value, tone, unavailableLabel = "Not tracked by current schema" }: { label: string; value: string | number | null; tone: "positive" | "neutral" | "unavailable"; unavailableLabel?: string }) {
   if (value == null) {
     return (
       <div className="rounded-md border border-slate-200 p-4">
         <p className="text-sm font-medium text-slate-600">{label}</p>
-        <p className="mt-2 text-sm text-slate-500">Not tracked by current schema</p>
+        <p className="mt-2 text-sm text-slate-500">{unavailableLabel}</p>
       </div>
     );
   }

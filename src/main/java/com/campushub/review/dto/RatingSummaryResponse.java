@@ -7,6 +7,7 @@ import java.math.BigDecimal;
  *
  * @param professorId professor identifier
  * @param totalReviewCount visible review count
+ * @param ratingsAvailable whether public aggregate scores are available under the SDD five-review threshold
  * @param averageOverallRating average value of the V2 reviews.rating column
  * @param averageDifficulty average value of the V2 reviews.difficulty column
  * @param averageTeachingQuality not available in the V2 schema
@@ -15,6 +16,7 @@ import java.math.BigDecimal;
 public record RatingSummaryResponse(
         Long professorId,
         long totalReviewCount,
+        boolean ratingsAvailable,
         BigDecimal averageOverallRating,
         BigDecimal averageDifficulty,
         BigDecimal averageTeachingQuality,

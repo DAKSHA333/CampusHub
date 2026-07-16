@@ -13,6 +13,7 @@ import com.campushub.placement.repository.CompanyRepository;
 import com.campushub.placement.repository.PlacementEntryRepository;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
+import com.campushub.user.service.VerifiedAccountGuard;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,7 @@ public class PlacementEntryService {
     private final PlacementEntryRepository placementEntryRepository;
     private final CompanyRepository companyRepository;
     private final UserRepository userRepository;
+    private final VerifiedAccountGuard verifiedAccountGuard;
     private final PlacementEntryMapper placementEntryMapper;
 
     /**
@@ -33,17 +35,20 @@ public class PlacementEntryService {
      * @param placementEntryRepository placement entry repository
      * @param companyRepository company repository
      * @param userRepository user repository
+     * @param verifiedAccountGuard verified-account guard
      * @param placementEntryMapper placement entry mapper
      */
     public PlacementEntryService(
             PlacementEntryRepository placementEntryRepository,
             CompanyRepository companyRepository,
             UserRepository userRepository,
+            VerifiedAccountGuard verifiedAccountGuard,
             PlacementEntryMapper placementEntryMapper
     ) {
         this.placementEntryRepository = placementEntryRepository;
         this.companyRepository = companyRepository;
         this.userRepository = userRepository;
+        this.verifiedAccountGuard = verifiedAccountGuard;
         this.placementEntryMapper = placementEntryMapper;
     }
 
@@ -59,6 +64,7 @@ public class PlacementEntryService {
     public PlacementEntryResponse createEntry(Long companyId, PlacementEntryCreateRequest request, String authenticatedEmail) {
         User user = userRepository.findByEmailIgnoreCase(authenticatedEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found"));
+        verifiedAccountGuard.requireVerified(user);
         Company company = companyRepository.findById(companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found"));
 
@@ -88,6 +94,7 @@ public class PlacementEntryService {
     @Transactional
     public PlacementEntryResponse updateEntry(Long entryId, PlacementEntryUpdateRequest request, String authenticatedEmail) {
         User user = currentUser(authenticatedEmail);
+        verifiedAccountGuard.requireVerified(user);
         PlacementEntry entry = placementEntryRepository.findById(entryId)
                 .orElseThrow(() -> new ResourceNotFoundException("Placement entry not found"));
         ensureOwner(entry, user);
@@ -106,6 +113,7 @@ public class PlacementEntryService {
     @Transactional
     public void deleteEntry(Long entryId, String authenticatedEmail) {
         User user = currentUser(authenticatedEmail);
+        verifiedAccountGuard.requireVerified(user);
         PlacementEntry entry = placementEntryRepository.findById(entryId)
                 .orElseThrow(() -> new ResourceNotFoundException("Placement entry not found"));
         ensureOwner(entry, user);

@@ -8,6 +8,7 @@ import com.campushub.placement.repository.HelpfulVoteRepository;
 import com.campushub.placement.repository.PlacementEntryRepository;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
+import com.campushub.user.service.VerifiedAccountGuard;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,7 +42,7 @@ class HelpfulVoteServiceTest {
 
     @BeforeEach
     void setUp() {
-        helpfulVoteService = new HelpfulVoteService(helpfulVoteRepository, placementEntryRepository, userRepository);
+        helpfulVoteService = new HelpfulVoteService(helpfulVoteRepository, placementEntryRepository, userRepository, new VerifiedAccountGuard());
     }
 
     @Test
@@ -148,6 +149,7 @@ class HelpfulVoteServiceTest {
         user.setPassword("encoded");
         user.setRole(Role.STUDENT);
         user.setEnabled(true);
+        user.setVerified(true);
         return user;
     }
 

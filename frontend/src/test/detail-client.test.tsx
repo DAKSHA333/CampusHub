@@ -9,6 +9,7 @@ import { getCourse, getProfessor, listProfessorCourses } from "@/lib/api/academi
 import { createProfessorReview, getProfessorRatingSummary, listProfessorReviews } from "@/lib/api/reviews";
 import { createReport } from "@/lib/api/reports";
 import { ApiClientError } from "@/types/api";
+import type { RatingSummary } from "@/types/academics";
 
 const replace = vi.fn();
 let currentPath = "/professors/1";
@@ -72,11 +73,16 @@ describe("detail clients", () => {
   });
 
   it("renders rating summary and empty summary from backend values", async () => {
-    vi.mocked(getProfessorRatingSummary).mockResolvedValueOnce(summary({ totalReviewCount: 0, averageOverallRating: "0.00", averageDifficulty: "0.00" }));
+    vi.mocked(getProfessorRatingSummary).mockResolvedValueOnce(summary({
+      totalReviewCount: 0,
+      ratingsAvailable: false,
+      averageOverallRating: null,
+      averageDifficulty: null
+    }));
     renderPublic(<ProfessorDetailClient professorId={1} />);
 
-    expect(await screen.findByText("No approved reviews yet. The backend returns 0.00 averages for an empty summary.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Overall rating: 0.00 out of 5")).toBeInTheDocument();
+    expect(await screen.findByText("No approved reviews yet.")).toBeInTheDocument();
+    expect(screen.getAllByText("Not enough data yet")).toHaveLength(2);
     expect(screen.getAllByText("Not tracked by current schema")).toHaveLength(2);
   });
 
@@ -431,7 +437,7 @@ function courseShape() {
   };
 }
 
-function summary(overrides: Partial<ReturnType<typeof summaryShape>> = {}) {
+function summary(overrides: Partial<RatingSummary> = {}) {
   return {
     ...summaryShape(),
     ...overrides
@@ -442,6 +448,7 @@ function summaryShape() {
   return {
     professorId: 1,
     totalReviewCount: 2,
+    ratingsAvailable: true,
     averageOverallRating: "4.50",
     averageDifficulty: "3.25",
     averageTeachingQuality: null,

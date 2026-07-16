@@ -14,6 +14,7 @@ import com.campushub.placement.repository.CompanyRepository;
 import com.campushub.placement.repository.PlacementEntryRepository;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
+import com.campushub.user.service.VerifiedAccountGuard;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,6 +52,7 @@ class PlacementEntryServiceTest {
                 placementEntryRepository,
                 companyRepository,
                 userRepository,
+                new VerifiedAccountGuard(),
                 new PlacementEntryMapper());
     }
 
@@ -211,6 +213,7 @@ class PlacementEntryServiceTest {
         user.setPassword("encoded");
         user.setRole(Role.STUDENT);
         user.setEnabled(true);
+        user.setVerified(true);
         return user;
     }
 

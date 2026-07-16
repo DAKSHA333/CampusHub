@@ -14,6 +14,7 @@ import com.campushub.report.repository.ReportRepository;
 import com.campushub.review.repository.ReviewRepository;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
+import com.campushub.user.service.VerifiedAccountGuard;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -58,7 +59,8 @@ class ReportServiceTest {
                 userRepository,
                 reviewRepository,
                 placementEntryRepository,
-                new ReportMapper());
+                new ReportMapper(),
+                new VerifiedAccountGuard());
     }
 
     @Test
@@ -161,6 +163,7 @@ class ReportServiceTest {
         user.setPassword("encoded");
         user.setRole(Role.STUDENT);
         user.setEnabled(true);
+        user.setVerified(true);
         return user;
     }
 }

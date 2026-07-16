@@ -17,6 +17,7 @@ import com.campushub.review.mapper.ReviewMapper;
 import com.campushub.review.repository.ReviewRepository;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
+import com.campushub.user.service.VerifiedAccountGuard;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,13 +28,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ReviewService {
 
-    private static final String DUPLICATE_REVIEW_MESSAGE = "You have already reviewed this professor and course for the semester";
+    private static final String DUPLICATE_REVIEW_MESSAGE = "You have already reviewed this professor and course";
 
     private final ReviewRepository reviewRepository;
     private final ProfessorRepository professorRepository;
     private final CourseRepository courseRepository;
     private final ProfessorCourseRepository professorCourseRepository;
     private final UserRepository userRepository;
+    private final VerifiedAccountGuard verifiedAccountGuard;
     private final ReviewMapper reviewMapper;
 
     /**
@@ -44,6 +46,7 @@ public class ReviewService {
      * @param courseRepository course repository
      * @param professorCourseRepository professor-course repository
      * @param userRepository user repository
+     * @param verifiedAccountGuard verified-account guard
      * @param reviewMapper review mapper
      */
     public ReviewService(
@@ -52,6 +55,7 @@ public class ReviewService {
             CourseRepository courseRepository,
             ProfessorCourseRepository professorCourseRepository,
             UserRepository userRepository,
+            VerifiedAccountGuard verifiedAccountGuard,
             ReviewMapper reviewMapper
     ) {
         this.reviewRepository = reviewRepository;
@@ -59,6 +63,7 @@ public class ReviewService {
         this.courseRepository = courseRepository;
         this.professorCourseRepository = professorCourseRepository;
         this.userRepository = userRepository;
+        this.verifiedAccountGuard = verifiedAccountGuard;
         this.reviewMapper = reviewMapper;
     }
 
@@ -73,6 +78,7 @@ public class ReviewService {
     @Transactional
     public ReviewResponse createReview(Long professorId, ReviewCreateRequest request, String authenticatedEmail) {
         User user = currentUser(authenticatedEmail);
+        verifiedAccountGuard.requireVerified(user);
         Professor professor = professorRepository.findById(professorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Professor not found"));
         Course course = courseRepository.findById(request.courseId())
@@ -81,8 +87,8 @@ public class ReviewService {
 
         validateProfessorCourseAssociation(professor.getId(), course.getId());
 
-        if (reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_IdAndSemesterIgnoreCase(
-                user.getId(), professor.getId(), course.getId(), semester)) {
+        if (reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_Id(
+                user.getId(), professor.getId(), course.getId())) {
             throw new ConflictException(DUPLICATE_REVIEW_MESSAGE);
         }
 
@@ -112,6 +118,7 @@ public class ReviewService {
     @Transactional
     public ReviewResponse updateReview(Long reviewId, ReviewUpdateRequest request, String authenticatedEmail) {
         User user = currentUser(authenticatedEmail);
+        verifiedAccountGuard.requireVerified(user);
         Review review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
         ensureOwner(review, user);
@@ -129,6 +136,7 @@ public class ReviewService {
     @Transactional
     public void deleteReview(Long reviewId, String authenticatedEmail) {
         User user = currentUser(authenticatedEmail);
+        verifiedAccountGuard.requireVerified(user);
         Review review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
         ensureOwner(review, user);

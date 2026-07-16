@@ -17,19 +17,17 @@ import java.util.Optional;
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     /**
-     * Checks whether a user already reviewed a professor/course/semester.
+     * Checks whether a user already reviewed a professor/course.
      *
      * @param userId user identifier
      * @param professorId professor identifier
      * @param courseId course identifier
-     * @param semester semester value
      * @return true when a duplicate review exists
      */
-    boolean existsByUser_IdAndProfessor_IdAndCourse_IdAndSemesterIgnoreCase(
+    boolean existsByUser_IdAndProfessor_IdAndCourse_Id(
             Long userId,
             Long professorId,
-            Long courseId,
-            String semester
+            Long courseId
     );
 
     /**

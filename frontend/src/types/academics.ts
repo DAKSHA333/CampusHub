@@ -43,8 +43,9 @@ export type Review = {
 export type RatingSummary = {
   professorId: number;
   totalReviewCount: number;
-  averageOverallRating: string | number;
-  averageDifficulty: string | number;
+  ratingsAvailable: boolean;
+  averageOverallRating: string | number | null;
+  averageDifficulty: string | number | null;
   averageTeachingQuality: string | number | null;
   averageAttendanceStrictness: string | number | null;
 };

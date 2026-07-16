@@ -16,6 +16,7 @@ import com.campushub.review.mapper.ReviewMapper;
 import com.campushub.review.repository.ReviewRepository;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
+import com.campushub.user.service.VerifiedAccountGuard;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,6 +63,7 @@ class ReviewServiceTest {
                 courseRepository,
                 professorCourseRepository,
                 userRepository,
+                new VerifiedAccountGuard(),
                 new ReviewMapper());
     }
 
@@ -74,7 +76,7 @@ class ReviewServiceTest {
         when(professorRepository.findById(10L)).thenReturn(Optional.of(professor));
         when(courseRepository.findById(20L)).thenReturn(Optional.of(course));
         when(professorCourseRepository.existsByProfessor_IdAndCourse_Id(10L, 20L)).thenReturn(true);
-        when(reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_IdAndSemesterIgnoreCase(1L, 10L, 20L, "Fall 2026"))
+        when(reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_Id(1L, 10L, 20L))
                 .thenReturn(false);
         when(reviewRepository.saveAndFlush(any(Review.class))).thenAnswer(invocation -> {
             Review review = invocation.getArgument(0);
@@ -118,25 +120,25 @@ class ReviewServiceTest {
                 .hasMessage("Course is not associated with this professor");
 
         when(professorCourseRepository.existsByProfessor_IdAndCourse_Id(10L, 20L)).thenReturn(true);
-        when(reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_IdAndSemesterIgnoreCase(1L, 10L, 20L, "Fall 2026"))
+        when(reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_Id(1L, 10L, 20L))
                 .thenReturn(true);
 
         assertThatThrownBy(() -> reviewService.createReview(10L, createRequest(), "student@example.com"))
                 .isInstanceOf(ConflictException.class)
-                .hasMessage("You have already reviewed this professor and course for the semester");
+                .hasMessage("You have already reviewed this professor and course");
     }
 
     @Test
     void createReviewShouldConvertDatabaseUniquenessViolationToConflict() {
         stubCreateDependencies();
         when(professorCourseRepository.existsByProfessor_IdAndCourse_Id(10L, 20L)).thenReturn(true);
-        when(reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_IdAndSemesterIgnoreCase(1L, 10L, 20L, "Fall 2026"))
+        when(reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_Id(1L, 10L, 20L))
                 .thenReturn(false);
         when(reviewRepository.saveAndFlush(any(Review.class))).thenThrow(new DataIntegrityViolationException("duplicate"));
 
         assertThatThrownBy(() -> reviewService.createReview(10L, createRequest(), "student@example.com"))
                 .isInstanceOf(ConflictException.class)
-                .hasMessage("You have already reviewed this professor and course for the semester");
+                .hasMessage("You have already reviewed this professor and course");
     }
 
     @Test
@@ -210,6 +212,7 @@ class ReviewServiceTest {
         user.setPassword("encoded");
         user.setRole(Role.STUDENT);
         user.setEnabled(true);
+        user.setVerified(true);
         return user;
     }
 

@@ -8,6 +8,7 @@ import com.campushub.placement.repository.HelpfulVoteRepository;
 import com.campushub.placement.repository.PlacementEntryRepository;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
+import com.campushub.user.service.VerifiedAccountGuard;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ public class HelpfulVoteService {
     private final HelpfulVoteRepository helpfulVoteRepository;
     private final PlacementEntryRepository placementEntryRepository;
     private final UserRepository userRepository;
+    private final VerifiedAccountGuard verifiedAccountGuard;
 
     /**
      * Creates the service.
@@ -28,15 +30,18 @@ public class HelpfulVoteService {
      * @param helpfulVoteRepository helpful vote repository
      * @param placementEntryRepository placement entry repository
      * @param userRepository user repository
+     * @param verifiedAccountGuard verified-account guard
      */
     public HelpfulVoteService(
             HelpfulVoteRepository helpfulVoteRepository,
             PlacementEntryRepository placementEntryRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            VerifiedAccountGuard verifiedAccountGuard
     ) {
         this.helpfulVoteRepository = helpfulVoteRepository;
         this.placementEntryRepository = placementEntryRepository;
         this.userRepository = userRepository;
+        this.verifiedAccountGuard = verifiedAccountGuard;
     }
 
     /**
@@ -49,6 +54,7 @@ public class HelpfulVoteService {
     @Transactional
     public HelpfulVoteResponse addVote(Long entryId, String authenticatedEmail) {
         User user = currentUser(authenticatedEmail);
+        verifiedAccountGuard.requireVerified(user);
         PlacementEntry entry = placementEntry(entryId);
 
         if (!helpfulVoteRepository.existsByUser_IdAndPlacementEntry_Id(user.getId(), entry.getId())) {
@@ -78,6 +84,7 @@ public class HelpfulVoteService {
     @Transactional
     public HelpfulVoteResponse removeVote(Long entryId, String authenticatedEmail) {
         User user = currentUser(authenticatedEmail);
+        verifiedAccountGuard.requireVerified(user);
         PlacementEntry entry = placementEntry(entryId);
 
         helpfulVoteRepository.findByUser_IdAndPlacementEntry_Id(user.getId(), entry.getId())

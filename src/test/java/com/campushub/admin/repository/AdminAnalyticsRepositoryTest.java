@@ -40,7 +40,7 @@ class AdminAnalyticsRepositoryTest {
 
     @Test
     void flywayShouldApplyCurrentAnalyticsSchema() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("3");
     }
 
     @Test

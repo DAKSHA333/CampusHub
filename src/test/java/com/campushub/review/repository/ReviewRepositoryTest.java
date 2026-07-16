@@ -59,16 +59,19 @@ class ReviewRepositoryTest {
         Seed seed = seedReviewGraph("student1@example.com", "CSE101");
         reviewRepository.saveAndFlush(review(seed));
 
-        assertThat(reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_IdAndSemesterIgnoreCase(
-                seed.user().getId(), seed.professor().getId(), seed.course().getId(), "fall 2026")).isTrue();
+        assertThat(reviewRepository.existsByUser_IdAndProfessor_IdAndCourse_Id(
+                seed.user().getId(), seed.professor().getId(), seed.course().getId())).isTrue();
     }
 
     @Test
-    void shouldEnforceUniqueReviewPerUserProfessorCourseSemester() {
+    void shouldEnforceUniqueReviewPerUserProfessorCourse() {
         Seed seed = seedReviewGraph("student2@example.com", "CSE102");
         reviewRepository.saveAndFlush(review(seed));
 
-        assertThatThrownBy(() -> reviewRepository.saveAndFlush(review(seed)))
+        Review duplicate = review(seed);
+        duplicate.setSemester("Spring 2027");
+
+        assertThatThrownBy(() -> reviewRepository.saveAndFlush(duplicate))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -133,6 +136,7 @@ class ReviewRepositoryTest {
         user.setPassword("encoded");
         user.setRole(Role.STUDENT);
         user.setEnabled(true);
+        user.setVerified(true);
         user = userRepository.saveAndFlush(user);
 
         Professor professor = new Professor();

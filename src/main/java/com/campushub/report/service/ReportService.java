@@ -14,6 +14,7 @@ import com.campushub.report.repository.ReportRepository;
 import com.campushub.review.repository.ReviewRepository;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
+import com.campushub.user.service.VerifiedAccountGuard;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,7 @@ public class ReportService {
     private final ReviewRepository reviewRepository;
     private final PlacementEntryRepository placementEntryRepository;
     private final ReportMapper reportMapper;
+    private final VerifiedAccountGuard verifiedAccountGuard;
 
     /**
      * Creates the service.
@@ -43,19 +45,22 @@ public class ReportService {
      * @param reviewRepository review repository
      * @param placementEntryRepository placement entry repository
      * @param reportMapper report mapper
+     * @param verifiedAccountGuard verified-account guard
      */
     public ReportService(
             ReportRepository reportRepository,
             UserRepository userRepository,
             ReviewRepository reviewRepository,
             PlacementEntryRepository placementEntryRepository,
-            ReportMapper reportMapper
+            ReportMapper reportMapper,
+            VerifiedAccountGuard verifiedAccountGuard
     ) {
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
         this.reviewRepository = reviewRepository;
         this.placementEntryRepository = placementEntryRepository;
         this.reportMapper = reportMapper;
+        this.verifiedAccountGuard = verifiedAccountGuard;
     }
 
     /**
@@ -69,6 +74,7 @@ public class ReportService {
     public ReportResponse createReport(ReportCreateRequest request, String authenticatedEmail) {
         User reporter = userRepository.findByEmailIgnoreCase(authenticatedEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found"));
+        verifiedAccountGuard.requireVerified(reporter);
         validateSupportedTarget(request.targetType());
         validateTargetExists(request.targetType(), request.targetId());
 

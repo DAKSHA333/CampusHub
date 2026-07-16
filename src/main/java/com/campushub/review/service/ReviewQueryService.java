@@ -29,6 +29,7 @@ public class ReviewQueryService {
     public static final String DEFAULT_SORT = "newest";
 
     private static final int AVERAGE_SCALE = 2;
+    private static final int PUBLIC_RATING_THRESHOLD = 5;
 
     private final ReviewRepository reviewRepository;
     private final ProfessorRepository professorRepository;
@@ -104,11 +105,13 @@ public class ReviewQueryService {
                 reviewRepository.summarizeProfessorRatings(professorId, ReviewStatus.APPROVED);
 
         long total = summary == null ? 0 : summary.getTotalReviewCount();
+        boolean ratingsAvailable = total >= PUBLIC_RATING_THRESHOLD;
         return new RatingSummaryResponse(
                 professorId,
                 total,
-                round(summary == null ? null : summary.getAverageOverallRating()),
-                round(summary == null ? null : summary.getAverageDifficulty()),
+                ratingsAvailable,
+                ratingsAvailable ? round(summary == null ? null : summary.getAverageOverallRating()) : null,
+                ratingsAvailable ? round(summary == null ? null : summary.getAverageDifficulty()) : null,
                 null,
                 null
         );
