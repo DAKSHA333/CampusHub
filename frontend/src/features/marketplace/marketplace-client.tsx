@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/ui/page-header";
@@ -52,8 +53,8 @@ export function MarketplaceClient({ mode = "public" }: { mode?: Mode }) {
 export function ListingCard({ listing }: { listing: MarketplaceListing }) {
   return (
     <article className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-      <div className="aspect-[4/3] bg-slate-100">
-        {listing.imageUrls[0] ? <img alt="" className="h-full w-full object-cover" src={listing.imageUrls[0]} /> : null}
+      <div className="relative aspect-[4/3] bg-slate-100">
+        {listing.imageUrls[0] ? <Image alt="" className="object-cover" fill sizes="(min-width: 768px) 33vw, 100vw" src={listing.imageUrls[0]} unoptimized /> : null}
       </div>
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">

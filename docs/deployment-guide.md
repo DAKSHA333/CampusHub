@@ -39,7 +39,17 @@ Backend production values:
 | `APP_REFRESH_COOKIE_SAME_SITE` | yes | Defaults to `Lax`; use `None` only with `Secure` for true cross-site deployments. |
 | `APP_REFRESH_COOKIE_DOMAIN` | no | Leave blank unless a shared parent domain is required. |
 | `PORT` | host-provided | Render and similar hosts provide this automatically. |
-| `MANAGEMENT_HEALTH_REDIS_ENABLED` | optional | Keep `false` unless Redis is a required production dependency. |
+| `MANAGEMENT_HEALTH_REDIS_ENABLED` | optional | Keep `false` unless Redis is a required production dependency. If Redis is unavailable locally, disable this health contributor instead of treating Redis as an app startup blocker. |
+| `APP_STORAGE_PROVIDER` | no | Defaults to `local`; set to `cloudinary` only when Cloudinary values are configured. |
+| `APP_STORAGE_LOCAL_ROOT` | no | Defaults to `uploads/notes`; use persistent disk storage if local uploads are enabled in a hosted environment. |
+| `APP_UPLOAD_NOTES_MAX_SIZE` | no | Defaults to `10MB`. |
+| `CLOUDINARY_CLOUD_NAME` | required for Cloudinary | Cloudinary cloud name. |
+| `CLOUDINARY_UPLOAD_PRESET` | required for Cloudinary | Unsigned upload preset dedicated to CampusHub note uploads. |
+| `CLOUDINARY_FOLDER` | no | Defaults to `campushub/notes`. |
+| `APP_RATE_LIMIT_ENABLED` | no | Defaults to `true`; do not disable in production. |
+| `APP_RATE_LIMIT_AUTH_CAPACITY` | no | Login/refresh/logout capacity per window. |
+| `APP_RATE_LIMIT_WRITE_CAPACITY` | no | Write-operation capacity per window. |
+| `APP_RATE_LIMIT_UPLOAD_CAPACITY` | no | Note-upload capacity per window. |
 
 Frontend production values:
 
@@ -116,8 +126,11 @@ Jobs:
 - `backend`: Java 25, Maven cache, `mvn test`, `mvn package -DskipTests`.
 - `frontend`: Node 24, npm cache, `npm ci`, lint, typecheck, tests, production build.
 - `backend-smoke`: Java 25, runs `V1WorkflowSmokeTest`.
+- `CodeQL`: Java and TypeScript/JavaScript static analysis.
+- `Security Scan`: frontend `npm audit --audit-level=high` and backend OWASP dependency check.
+- `Security E2E`: Playwright browser smoke tests for authorization gates, security headers, refresh/logout rejection, and protected writes.
 
-The workflow uses read-only repository permissions, no secrets, no deployment steps, and cancellation for superseded branch runs.
+The workflows use minimal repository permissions, no deployment steps, and cancellation for superseded branch runs where applicable.
 
 ## PostgreSQL And Flyway
 
@@ -194,6 +207,8 @@ WHERE email = 'admin@example.com';
 - Placement entry create/update/delete works.
 - Helpful vote add/remove/state works.
 - Report submission works.
+- Secure note upload accepts valid PDF/PNG/JPEG and rejects executable/archive/mismatch cases.
+- Rate limiting returns `429`, `Retry-After`, and `RATE_LIMIT_EXCEEDED` when a configured bucket is exceeded.
 - Moderator/admin dashboards enforce roles.
 
 ## Troubleshooting

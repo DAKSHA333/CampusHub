@@ -1,5 +1,10 @@
 # CampusHub V1
 
+[![CI](https://github.com/DAKSHA333/CampusHub/actions/workflows/ci.yml/badge.svg)](https://github.com/DAKSHA333/CampusHub/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/DAKSHA333/CampusHub/actions/workflows/codeql.yml/badge.svg)](https://github.com/DAKSHA333/CampusHub/actions/workflows/codeql.yml)
+[![Security Scan](https://github.com/DAKSHA333/CampusHub/actions/workflows/security-scan.yml/badge.svg)](https://github.com/DAKSHA333/CampusHub/actions/workflows/security-scan.yml)
+[![Security E2E](https://github.com/DAKSHA333/CampusHub/actions/workflows/security-e2e.yml/badge.svg)](https://github.com/DAKSHA333/CampusHub/actions/workflows/security-e2e.yml)
+
 CampusHub V1 is a full-stack campus review and placement-preparation application. It combines a Spring Boot backend, PostgreSQL persistence, JWT authentication, and a Next.js frontend for students, moderators, and administrators.
 
 ## V1 Problem Statement
@@ -22,6 +27,7 @@ Students need one trusted place to discover professors and courses, share review
 - Moderator report queue and resolution
 - Admin user management and analytics dashboard
 - Swagger/OpenAPI, health checks, Flyway migrations, CI, Docker configuration
+- Release 1.5 security hardening: secure note uploads, rate limiting, security headers, CodeQL, Dependabot, npm audit, Playwright security smoke tests, and security design docs
 
 ## Deferred V2 Modules
 
@@ -162,6 +168,8 @@ See [deployment-guide.md](docs/deployment-guide.md) for provider-specific notes.
 
 GitHub Actions runs backend tests/package, frontend install/lint/typecheck/tests/build, and the backend V1 smoke suite on PRs to `main` and pushes to `main`. CI does not deploy.
 
+Security automation now also includes Dependabot for Maven/npm/GitHub Actions, CodeQL analysis, and a scheduled security scan workflow. See [SECURITY.md](SECURITY.md), [threat model](docs/threat-model.md), and [branch protection guidance](docs/branch-protection.md).
+
 ## Documentation
 
 - [Deployment guide](docs/deployment-guide.md)
@@ -171,11 +179,22 @@ GitHub Actions runs backend tests/package, frontend install/lint/typecheck/tests
 - [Demo script](docs/demo-script.md)
 - [Release checklist](docs/release-checklist.md)
 - [Final test report](docs/v1-test-report.md)
+- [Security policy](SECURITY.md)
+- [Threat model](docs/threat-model.md)
+- [Branch protection guidance](docs/branch-protection.md)
+- [Release 1.5A security hardening report](docs/release-1.5a-security-hardening-report.md)
+- [Release 1.5B security hardening report](docs/release-1.5b-security-hardening-report.md)
+- [Community security design](docs/community-security.md)
+- [AI security design](docs/ai-security.md)
 
 ## Security Notes
 
 - Production must set strong environment secrets; committed env files contain placeholders only.
 - Refresh tokens are transported in an HttpOnly cookie. The frontend stores the short-lived access token and user snapshot in `sessionStorage`; keep XSS controls tight and configure cookie/CORS settings per environment.
+- Refresh tokens are hashed at rest, rotated on refresh, and revoked on logout.
+- Browser hardening headers are configured by Spring Security.
+- Note uploads are validated with content detection, generated storage names, blocked archive/executable signatures, size limits, and PDF re-save sanitization.
+- Abuse-sensitive writes are protected by Redis-backed rate limiting with bounded in-memory fallback for local development.
 - Admin and moderator workflows are role-protected.
 - Real `.env` files and generated frontend/backend build output are ignored.
 

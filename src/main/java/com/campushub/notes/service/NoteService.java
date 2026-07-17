@@ -11,6 +11,7 @@ import com.campushub.notes.NoteFileTypes;
 import com.campushub.notes.dto.CreateNoteRequest;
 import com.campushub.notes.dto.NoteDownloadResponse;
 import com.campushub.notes.dto.NoteResponse;
+import com.campushub.notes.dto.NoteUploadResponse;
 import com.campushub.notes.dto.RateNoteRequest;
 import com.campushub.notes.dto.UpdateNoteRequest;
 import com.campushub.notes.entity.Note;
@@ -21,6 +22,10 @@ import com.campushub.notes.mapper.NoteMapper;
 import com.campushub.notes.repository.NoteDownloadRepository;
 import com.campushub.notes.repository.NoteRatingRepository;
 import com.campushub.notes.repository.NoteRepository;
+import com.campushub.notes.storage.FileStorageService;
+import com.campushub.notes.storage.NoteUploadValidator;
+import com.campushub.notes.storage.StoredFile;
+import com.campushub.notes.storage.ValidatedUpload;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
 import com.campushub.user.service.VerifiedAccountGuard;
@@ -29,6 +34,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -51,6 +57,8 @@ public class NoteService {
     private final VerifiedAccountGuard verifiedAccountGuard;
     private final FeatureFlagService featureFlagService;
     private final NoteMapper noteMapper;
+    private final NoteUploadValidator noteUploadValidator;
+    private final FileStorageService fileStorageService;
 
     public NoteService(
             NoteRepository noteRepository,
@@ -60,7 +68,9 @@ public class NoteService {
             UserRepository userRepository,
             VerifiedAccountGuard verifiedAccountGuard,
             FeatureFlagService featureFlagService,
-            NoteMapper noteMapper
+            NoteMapper noteMapper,
+            NoteUploadValidator noteUploadValidator,
+            FileStorageService fileStorageService
     ) {
         this.noteRepository = noteRepository;
         this.noteRatingRepository = noteRatingRepository;
@@ -70,6 +80,8 @@ public class NoteService {
         this.verifiedAccountGuard = verifiedAccountGuard;
         this.featureFlagService = featureFlagService;
         this.noteMapper = noteMapper;
+        this.noteUploadValidator = noteUploadValidator;
+        this.fileStorageService = fileStorageService;
     }
 
     @Transactional(readOnly = true)
@@ -102,6 +114,22 @@ public class NoteService {
         note.setUploader(user);
         note.setStatus(NoteStatus.ACTIVE);
         return noteMapper.toResponse(noteRepository.save(note));
+    }
+
+    @Transactional
+    public NoteUploadResponse upload(MultipartFile file, String email) {
+        featureFlagService.requireNotes();
+        User user = currentUser(email);
+        verifiedAccountGuard.requireVerified(user);
+        ValidatedUpload upload = noteUploadValidator.validate(file);
+        StoredFile storedFile = fileStorageService.store(upload);
+        return new NoteUploadResponse(
+                storedFile.fileUrl(),
+                storedFile.storageKey(),
+                upload.originalFileName(),
+                upload.contentType(),
+                upload.sizeBytes()
+        );
     }
 
     @Transactional

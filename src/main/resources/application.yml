@@ -94,3 +94,29 @@ app:
     ai-summaries: ${APP_FEATURES_AI_SUMMARIES:false}
     semantic-search: ${APP_FEATURES_SEMANTIC_SEARCH:false}
     notifications: ${APP_FEATURES_NOTIFICATIONS:false}
+  storage:
+    provider: ${APP_STORAGE_PROVIDER:local}
+    local-root: ${APP_STORAGE_LOCAL_ROOT:uploads/notes}
+    local-public-path: ${APP_STORAGE_LOCAL_PUBLIC_PATH:/uploads/notes}
+    cloudinary-cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    cloudinary-upload-preset: ${CLOUDINARY_UPLOAD_PRESET:}
+    cloudinary-folder: ${CLOUDINARY_FOLDER:campushub/notes}
+  upload:
+    notes:
+      max-size: ${APP_UPLOAD_NOTES_MAX_SIZE:10MB}
+  rate-limit:
+    enabled: ${APP_RATE_LIMIT_ENABLED:true}
+    fallback-max-buckets: ${APP_RATE_LIMIT_FALLBACK_MAX_BUCKETS:10000}
+    policies:
+      auth:
+        capacity: ${APP_RATE_LIMIT_AUTH_CAPACITY:10}
+        window: ${APP_RATE_LIMIT_AUTH_WINDOW:1m}
+      write:
+        capacity: ${APP_RATE_LIMIT_WRITE_CAPACITY:30}
+        window: ${APP_RATE_LIMIT_WRITE_WINDOW:1m}
+      upload:
+        capacity: ${APP_RATE_LIMIT_UPLOAD_CAPACITY:5}
+        window: ${APP_RATE_LIMIT_UPLOAD_WINDOW:1m}
+      default:
+        capacity: ${APP_RATE_LIMIT_DEFAULT_CAPACITY:120}
+        window: ${APP_RATE_LIMIT_DEFAULT_WINDOW:1m}

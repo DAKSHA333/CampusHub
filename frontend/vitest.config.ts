@@ -8,7 +8,8 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
-    css: true
+    css: true,
+    exclude: ["e2e/**", "node_modules/**", ".next/**"]
   },
   resolve: {
     alias: {

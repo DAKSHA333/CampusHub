@@ -1,5 +1,6 @@
 # Maven
 target/
+uploads/
 
 # Environment variables
 .env
@@ -26,6 +27,8 @@ frontend/node_modules/
 frontend/.next/
 frontend/out/
 frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
 frontend/.env
 frontend/.env.*
 !frontend/.env.example

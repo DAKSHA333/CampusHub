@@ -5,6 +5,7 @@ import com.campushub.common.PageResponse;
 import com.campushub.notes.dto.CreateNoteRequest;
 import com.campushub.notes.dto.NoteDownloadResponse;
 import com.campushub.notes.dto.NoteResponse;
+import com.campushub.notes.dto.NoteUploadResponse;
 import com.campushub.notes.dto.RateNoteRequest;
 import com.campushub.notes.dto.UpdateNoteRequest;
 import com.campushub.notes.service.NoteService;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Notes repository endpoints.
@@ -69,6 +71,16 @@ public class NoteController {
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Note created successfully", noteService.create(request, principal.getUsername())));
+    }
+
+    @Operation(summary = "Upload note file", description = "Validates and stores a PDF, PNG, or JPEG note upload for a verified authenticated user.")
+    @PostMapping(path = "/upload", consumes = "multipart/form-data")
+    public ResponseEntity<ApiResponse<NoteUploadResponse>> upload(
+            @RequestParam("file") MultipartFile file,
+            @AuthenticationPrincipal UserDetails principal
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Note file uploaded successfully", noteService.upload(file, principal.getUsername())));
     }
 
     @Operation(summary = "Update note", description = "Updates note metadata for the uploader, moderator, or admin.")

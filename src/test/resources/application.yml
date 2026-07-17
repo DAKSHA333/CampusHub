@@ -26,3 +26,26 @@ app:
     issuer: CampusHubTest
     access-token-ttl: 15m
     refresh-token-ttl: 7d
+  storage:
+    provider: local
+    local-root: target/test-uploads/notes
+    local-public-path: /uploads/notes
+  upload:
+    notes:
+      max-size: 1MB
+  rate-limit:
+    enabled: true
+    fallback-max-buckets: 1000
+    policies:
+      auth:
+        capacity: 1000
+        window: 1m
+      write:
+        capacity: 1000
+        window: 1m
+      upload:
+        capacity: 1000
+        window: 1m
+      default:
+        capacity: 1000
+        window: 1m

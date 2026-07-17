@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/ui/page-header";
@@ -38,7 +39,7 @@ export function ListingDetailClient({ listingId }: { listingId: number }) {
     <div className="space-y-6">
       <PageHeader title={listing.title} description={listing.description} eyebrow={listing.category} />
       <article className="grid gap-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="grid gap-3">{listing.imageUrls.length ? listing.imageUrls.map((url) => <img alt="" className="w-full rounded-md border border-slate-200 object-cover" key={url} src={url} />) : <div className="aspect-video rounded-md bg-slate-100" />}</div>
+        <div className="grid gap-3">{listing.imageUrls.length ? listing.imageUrls.map((url, index) => <Image alt="" className="w-full rounded-md border border-slate-200 object-cover" height={720} key={`${url}-${index}`} src={url} unoptimized width={960} />) : <div className="aspect-video rounded-md bg-slate-100" />}</div>
         <div className="space-y-4">
           <p className="text-2xl font-semibold text-slate-950">{listing.currency} {Number(listing.price).toFixed(2)}</p>
           <p className="text-sm text-slate-600">{listing.condition} - {listing.location ?? "Location not provided"}</p>
