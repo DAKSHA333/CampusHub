@@ -30,9 +30,9 @@ public interface MarketplaceListingRepository extends JpaRepository<MarketplaceL
               and (:condition is null or listing.condition = :condition)
               and (:minimumPrice is null or listing.price >= :minimumPrice)
               and (:maximumPrice is null or listing.price <= :maximumPrice)
-              and (:location is null or lower(coalesce(listing.location, '')) like lower(concat('%', :location, '%')))
-              and (:search is null or lower(listing.title) like lower(concat('%', :search, '%'))
-                    or lower(listing.description) like lower(concat('%', :search, '%')))
+              and (:location is null or lower(coalesce(listing.location, '')) like lower(concat('%', cast(:location as string), '%')))
+              and (:search is null or lower(listing.title) like lower(concat('%', cast(:search as string), '%'))
+                    or lower(listing.description) like lower(concat('%', cast(:search as string), '%')))
             """)
     Page<MarketplaceListing> search(
             @Param("status") MarketplaceListingStatus status,

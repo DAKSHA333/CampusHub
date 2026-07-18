@@ -24,9 +24,9 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
             from Note note
             where note.status = :status
               and (:courseId is null or note.course.id = :courseId)
-              and (:fileType is null or lower(note.fileType) = lower(:fileType))
-              and (:search is null or lower(note.title) like lower(concat('%', :search, '%'))
-                    or lower(coalesce(note.description, '')) like lower(concat('%', :search, '%')))
+              and (:fileType is null or lower(note.fileType) = lower(cast(:fileType as string)))
+              and (:search is null or lower(note.title) like lower(concat('%', cast(:search as string), '%'))
+                    or lower(coalesce(note.description, '')) like lower(concat('%', cast(:search as string), '%')))
             """)
     Page<Note> searchVisible(
             @Param("status") NoteStatus status,

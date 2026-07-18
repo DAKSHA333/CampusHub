@@ -27,8 +27,8 @@ public interface EventRepository extends JpaRepository<Event, Long> {
                    or :status is not null and event.status = :status)
               and (:from is null or event.startsAt >= :from)
               and (:to is null or event.startsAt <= :to)
-              and (:search is null or lower(event.title) like lower(concat('%', :search, '%'))
-                    or lower(coalesce(event.description, '')) like lower(concat('%', :search, '%')))
+              and (:search is null or lower(event.title) like lower(concat('%', cast(:search as string), '%'))
+                    or lower(coalesce(event.description, '')) like lower(concat('%', cast(:search as string), '%')))
             """)
     Page<Event> search(
             @Param("from") OffsetDateTime from,
