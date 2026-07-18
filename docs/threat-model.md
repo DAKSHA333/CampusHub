@@ -162,5 +162,11 @@ Release 1.5B design status: see [ai-security.md](ai-security.md). Implementation
 | Login/write/upload flooding | Partially Mitigated | `RateLimitFilter`, `RateLimitService`, rate-limit tests. Production policies may need tuning after staging traffic. |
 | Vulnerable dependencies | Partially Mitigated | Dependabot, CodeQL, `security-scan.yml`, `npm audit`. OWASP dependency check is configured for CI. |
 | Browser security regression | Partially Mitigated | `frontend/e2e/security/security.spec.ts`, `security-e2e.yml`. |
-| Community anonymous session abuse | Future Work | `docs/community-security.md`; no Community code in Release 1.5B. |
+| Community anonymous session abuse | Partially Mitigated | Release 2A adds HMAC-hashed anonymous session tokens, rotation, revocation, owner-only writes, duplicate vote/report constraints, and Community rate limits. Full moderation is Release 2B. |
 | AI prompt injection or secret leakage | Future Work | `docs/ai-security.md`; no AI code in Release 1.5B. |
+
+## Release 2A Community Addendum
+
+Community introduces pseudonymous sessions and user-generated text content. Primary mitigations now include HMAC token hashing, token rotation and revocation, public UUID identifiers, owner-only content mutation, soft deletion, duplicate vote/report constraints, feature-flag gating, and Community-specific rate-limit buckets.
+
+Residual risks deferred to Release 2B include full moderation workflows, abuse escalation, moderator audit views, and advanced automated content analysis.

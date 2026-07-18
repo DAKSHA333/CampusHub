@@ -64,6 +64,27 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if ("POST".equals(method) && path.equals("/api/v1/notes/upload")) {
             return "upload";
         }
+        if ("POST".equals(method) && path.equals("/api/v1/community/sessions")) {
+            return "community-session";
+        }
+        if ("POST".equals(method) && path.equals("/api/v1/community/sessions/rotate")) {
+            return "community-session";
+        }
+        if (("POST".equals(method) || "PATCH".equals(method) || "DELETE".equals(method)) && path.matches("^/api/v1/community/posts/?[^/]*/comments/?$")) {
+            return "community-comment";
+        }
+        if (("POST".equals(method) || "PATCH".equals(method) || "DELETE".equals(method)) && path.startsWith("/api/v1/community/comments")) {
+            return "community-comment";
+        }
+        if ("POST".equals(method) && path.matches("^/api/v1/community/posts/[^/]+/votes$")) {
+            return "community-vote";
+        }
+        if ("POST".equals(method) && path.equals("/api/v1/community/reports")) {
+            return "community-report";
+        }
+        if (List.of("POST", "PATCH", "DELETE").contains(method) && path.startsWith("/api/v1/community/posts")) {
+            return "community-post";
+        }
         if (List.of("POST", "PUT", "PATCH", "DELETE").contains(method)
                 && (path.startsWith("/api/v1/notes")
                 || path.startsWith("/api/v1/events")

@@ -122,3 +122,13 @@ app:
 ```
 
 Confessions should stay disabled until abuse controls, moderation visibility, and escalation paths are verified.
+
+## Release 2A Implementation Notes
+
+Release 2A implements pseudonymous Community sessions with `X-Community-Session`. Raw session tokens are generated with 256 bits of entropy, returned only on creation or rotation, and stored only as HMAC-SHA-256 hashes with a server-side pepper.
+
+Community identities are pseudonymous, not guaranteed anonymous. Tokens must be treated like credentials and must not be copied into URLs, logs, screenshots, analytics, or public bug reports.
+
+Ownership is based on the resolved Community session, not JWT user authentication. JWT users do not automatically own Community posts, comments, votes, or reports.
+
+Full moderation processing remains a Release 2B responsibility.

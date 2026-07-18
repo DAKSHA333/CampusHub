@@ -48,4 +48,55 @@ test.describe("CampusHub security smoke", () => {
 
     expect(response.status()).toBe(401);
   });
+
+  test("community session, post, poll, comment, and revoke flow works without JWT auth", async ({ request }) => {
+    const sessionResponse = await request.post(`${apiBaseURL}/api/v1/community/sessions`);
+    expect(sessionResponse.status()).toBe(201);
+    const sessionPayload = await sessionResponse.json();
+    const token = sessionPayload.data.sessionToken as string;
+    expect(token).toBeTruthy();
+
+    const discussion = await request.post(`${apiBaseURL}/api/v1/community/posts`, {
+      headers: { "X-Community-Session": token },
+      data: {
+        type: "DISCUSSION",
+        title: "Playwright community smoke",
+        body: "This verifies the pseudonymous Community write path."
+      }
+    });
+    expect(discussion.status()).toBe(201);
+    const discussionPayload = await discussion.json();
+    const postId = discussionPayload.data.publicId as string;
+
+    const comment = await request.post(`${apiBaseURL}/api/v1/community/posts/${postId}/comments`, {
+      headers: { "X-Community-Session": token },
+      data: { body: "Smoke-test comment." }
+    });
+    expect(comment.status()).toBe(201);
+
+    const poll = await request.post(`${apiBaseURL}/api/v1/community/posts`, {
+      headers: { "X-Community-Session": token },
+      data: {
+        type: "POLL",
+        title: "Community smoke poll",
+        body: "Choose one.",
+        pollOptions: ["Java", "Python"]
+      }
+    });
+    expect(poll.status()).toBe(201);
+    const pollPayload = await poll.json();
+    const pollId = pollPayload.data.publicId as string;
+    const optionId = pollPayload.data.pollOptions[0].publicId as string;
+
+    const vote = await request.post(`${apiBaseURL}/api/v1/community/posts/${pollId}/votes`, {
+      headers: { "X-Community-Session": token },
+      data: { optionPublicId: optionId }
+    });
+    expect(vote.status()).toBe(200);
+
+    const revoke = await request.delete(`${apiBaseURL}/api/v1/community/sessions/current`, {
+      headers: { "X-Community-Session": token }
+    });
+    expect(revoke.status()).toBe(200);
+  });
 });

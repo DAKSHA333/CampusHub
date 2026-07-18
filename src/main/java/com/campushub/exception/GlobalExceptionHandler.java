@@ -45,6 +45,10 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException exception) {
+        if (exception.getMessage() != null && exception.getMessage().startsWith("COMMUNITY_SESSION_")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error(exception.getMessage(), List.of(exception.getMessage())));
+        }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(exception.getMessage(), List.of(exception.getMessage())));
     }

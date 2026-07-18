@@ -67,6 +67,8 @@ jobs:
           APP_JWT_SECRET: ci-security-e2e-secret-ci-security-e2e-secret-ci-security-e2e-123456
           APP_JWT_ISSUER: CampusHubSecurityE2E
           APP_CORS_ALLOWED_ORIGINS: http://localhost:3000
+          APP_FEATURES_COMMUNITY: "true"
+          APP_COMMUNITY_TOKEN_PEPPER: ci-community-token-pepper-ci-community-token-pepper-123456
         run: mvn -B -ntp spring-boot:run -Dspring-boot.run.arguments="--server.port=8080 --management.health.redis.enabled=false" &
 
       - name: Start frontend
