@@ -25,8 +25,8 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             from Event event
             where (:status is null and event.status <> com.campushub.events.entity.EventStatus.CANCELLED
                    or :status is not null and event.status = :status)
-              and (:from is null or event.startsAt >= :from)
-              and (:to is null or event.startsAt <= :to)
+              and (cast(:from as java.time.OffsetDateTime) is null or event.startsAt >= :from)
+              and (cast(:to as java.time.OffsetDateTime) is null or event.startsAt <= :to)
               and (:search is null or lower(event.title) like lower(concat('%', cast(:search as string), '%'))
                     or lower(coalesce(event.description, '')) like lower(concat('%', cast(:search as string), '%')))
             """)
