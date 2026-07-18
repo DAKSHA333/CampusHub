@@ -9,13 +9,14 @@ describe("visibleNavigationItems", () => {
       "Courses",
       "Notes",
       "Events",
-      "Placement"
-      ,"Marketplace"
+      "Placement",
+      "Marketplace",
+      "Community"
     ]);
   });
 
   it("hides disabled feature links", () => {
-    expect(visibleNavigationItems(undefined, { notes: false, events: false, marketplace: false }).map((item) => item.label)).toEqual([
+    expect(visibleNavigationItems(undefined, { notes: false, events: false, marketplace: false, community: false }).map((item) => item.label)).toEqual([
       "Home",
       "Professors",
       "Courses",
@@ -35,6 +36,7 @@ describe("visibleNavigationItems", () => {
       "Events",
       "Placement",
       "Marketplace",
+      "Community",
       "Profile",
       "My Events",
       "My Listings",

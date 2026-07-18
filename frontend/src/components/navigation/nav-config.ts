@@ -15,6 +15,7 @@ export const navigationItems: NavigationItem[] = [
   { label: "Events", href: "/events", featureKey: "events" },
   { label: "Placement", href: "/placement" },
   { label: "Marketplace", href: "/marketplace", featureKey: "marketplace" },
+  { label: "Community", href: "/community", featureKey: "community" },
   { label: "Profile", href: "/profile", roles: ["STUDENT", "FACULTY", "MODERATOR", "ADMIN"] },
   { label: "My Events", href: "/my-events", roles: ["STUDENT", "FACULTY", "MODERATOR", "ADMIN"], featureKey: "events" },
   { label: "My Listings", href: "/my-listings", roles: ["STUDENT", "FACULTY", "MODERATOR", "ADMIN"], featureKey: "marketplace" },

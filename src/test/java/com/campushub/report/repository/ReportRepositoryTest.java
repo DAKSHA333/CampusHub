@@ -43,7 +43,7 @@ class ReportRepositoryTest {
 
     @Test
     void flywayShouldApplyReportSchema() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("4");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
     }
 
     @Test

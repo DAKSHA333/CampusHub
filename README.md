@@ -184,6 +184,7 @@ Security automation now also includes Dependabot for Maven/npm/GitHub Actions, C
 - [Branch protection guidance](docs/branch-protection.md)
 - [Release 1.5A security hardening report](docs/release-1.5a-security-hardening-report.md)
 - [Release 1.5B security hardening report](docs/release-1.5b-security-hardening-report.md)
+- [Release 2A Community Core report](docs/release-2a-community-core-report.md)
 - [Community security design](docs/community-security.md)
 - [AI security design](docs/ai-security.md)
 
@@ -195,6 +196,7 @@ Security automation now also includes Dependabot for Maven/npm/GitHub Actions, C
 - Browser hardening headers are configured by Spring Security.
 - Note uploads are validated with content detection, generated storage names, blocked archive/executable signatures, size limits, and PDF re-save sanitization.
 - Abuse-sensitive writes are protected by Redis-backed rate limiting with bounded in-memory fallback for local development.
+- Community sessions are pseudonymous credentials sent with `X-Community-Session`; raw Community tokens are never stored server-side.
 - Admin and moderator workflows are role-protected.
 - Real `.env` files and generated frontend/backend build output are ignored.
 
@@ -211,4 +213,4 @@ Real screenshots are not committed yet. Suggested placeholders for a future READ
 
 ## Status
 
-V1 release candidate documentation and verification package is prepared. No license file was found in the repository, so no license is claimed here.
+Release 2A Community Core is implemented on top of the V1 security-hardening foundation. No license file was found in the repository, so no license is claimed here.

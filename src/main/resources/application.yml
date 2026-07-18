@@ -87,7 +87,7 @@ app:
     notes: ${APP_FEATURES_NOTES:true}
     events: ${APP_FEATURES_EVENTS:true}
     marketplace: ${APP_FEATURES_MARKETPLACE:true}
-    community: ${APP_FEATURES_COMMUNITY:false}
+    community: ${APP_FEATURES_COMMUNITY:true}
     confessions: ${APP_FEATURES_CONFESSIONS:false}
     resume-builder: ${APP_FEATURES_RESUME_BUILDER:false}
     lost-and-found: ${APP_FEATURES_LOST_AND_FOUND:false}
@@ -104,6 +104,11 @@ app:
   upload:
     notes:
       max-size: ${APP_UPLOAD_NOTES_MAX_SIZE:10MB}
+  community:
+    anonymous-session:
+      ttl: ${APP_COMMUNITY_SESSION_TTL:30d}
+      token-pepper: ${APP_COMMUNITY_TOKEN_PEPPER:dev-only-community-token-pepper-change-me}
+      last-seen-update-interval: ${APP_COMMUNITY_LAST_SEEN_UPDATE_INTERVAL:5m}
   rate-limit:
     enabled: ${APP_RATE_LIMIT_ENABLED:true}
     fallback-max-buckets: ${APP_RATE_LIMIT_FALLBACK_MAX_BUCKETS:10000}
@@ -117,6 +122,21 @@ app:
       upload:
         capacity: ${APP_RATE_LIMIT_UPLOAD_CAPACITY:5}
         window: ${APP_RATE_LIMIT_UPLOAD_WINDOW:1m}
+      community-session:
+        capacity: ${APP_RATE_LIMIT_COMMUNITY_SESSION_CAPACITY:5}
+        window: ${APP_RATE_LIMIT_COMMUNITY_SESSION_WINDOW:1h}
+      community-post:
+        capacity: ${APP_RATE_LIMIT_COMMUNITY_POST_CAPACITY:5}
+        window: ${APP_RATE_LIMIT_COMMUNITY_POST_WINDOW:10m}
+      community-comment:
+        capacity: ${APP_RATE_LIMIT_COMMUNITY_COMMENT_CAPACITY:20}
+        window: ${APP_RATE_LIMIT_COMMUNITY_COMMENT_WINDOW:10m}
+      community-vote:
+        capacity: ${APP_RATE_LIMIT_COMMUNITY_VOTE_CAPACITY:30}
+        window: ${APP_RATE_LIMIT_COMMUNITY_VOTE_WINDOW:10m}
+      community-report:
+        capacity: ${APP_RATE_LIMIT_COMMUNITY_REPORT_CAPACITY:5}
+        window: ${APP_RATE_LIMIT_COMMUNITY_REPORT_WINDOW:1h}
       default:
         capacity: ${APP_RATE_LIMIT_DEFAULT_CAPACITY:120}
         window: ${APP_RATE_LIMIT_DEFAULT_WINDOW:1m}

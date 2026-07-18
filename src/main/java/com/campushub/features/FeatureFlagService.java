@@ -29,6 +29,10 @@ public class FeatureFlagService {
         require("marketplace", properties.isMarketplace());
     }
 
+    public void requireCommunity() {
+        require("community", properties.isCommunity());
+    }
+
     public FeatureFlagsResponse publicFlags() {
         Map<String, Boolean> flags = new LinkedHashMap<>();
         flags.put("notes", properties.isNotes());

@@ -60,3 +60,9 @@ Never commit:
 Release 1.5A focuses on fast hardening: headers, dependency scanning, CodeQL, Dependabot, token lifecycle tests, authorization boundary tests, branch-protection guidance, and threat-model documentation.
 
 Release 1.5B adds secure note uploads, Redis-backed write-rate limiting, browser-level security E2E tests, anonymous-community security design, and AI prompt-injection design.
+
+## Community Sessions
+
+Release 2A implements pseudonymous Community sessions that are separate from JWT user login. Clients send the anonymous credential in `X-Community-Session`. Raw Community session tokens are returned only during creation and rotation and are stored server-side only as HMAC-SHA-256 hashes with a server-side pepper.
+
+Community identities are pseudonymous, not guaranteed anonymous. Do not include Community tokens in URLs, screenshots, logs, analytics events, or support tickets.

@@ -1,13 +1,28 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { getFeatureFlags } from "@/lib/api/features";
 
 const highlights = [
-  ["Find trusted context", "Browse professors, courses, reviews, and rating summaries."],
-  ["Share study material", "Use the Notes Repository for file metadata, ratings, and verified-user downloads."],
-  ["Join campus activity", "Discover events and RSVP from one workspace."],
-  ["Trade safely", "Browse student marketplace listings with protected contact details."]
+  ["Find trusted context", "Browse professors, courses, reviews, and rating summaries.", null],
+  ["Share study material", "Use the Notes Repository for file metadata, ratings, and verified-user downloads.", "notes"],
+  ["Join campus activity", "Discover events and RSVP from one workspace.", "events"],
+  ["Trade safely", "Browse student marketplace listings with protected contact details.", "marketplace"],
+  ["Post pseudonymously", "Join Community discussions and polls with a generated CampusHub identity.", "community"]
 ];
 
 export default function LandingPage() {
+  const [features, setFeatures] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getFeatureFlags(controller.signal)
+      .then((response) => setFeatures(response.features))
+      .catch(() => setFeatures({}));
+    return () => controller.abort();
+  }, []);
+
   return (
     <div className="space-y-16">
       <section className="grid gap-10 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -33,7 +48,7 @@ export default function LandingPage() {
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <div className="grid gap-4">
-            {highlights.map(([title, description]) => (
+            {highlights.filter(([, , feature]) => !feature || features[feature] !== false).map(([title, description]) => (
               <article className="rounded-md border border-slate-200 p-4" key={title}>
                 <h2 className="font-semibold text-slate-950">{title}</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
