@@ -1,0 +1,3 @@
+[DEMO] CS204 Operating Systems sample notes
+
+This bundled demo file exists only so the production showcase note metadata has a safe, resolvable URL.

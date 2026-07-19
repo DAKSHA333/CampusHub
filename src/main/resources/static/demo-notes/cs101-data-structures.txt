@@ -1,0 +1,3 @@
+[DEMO] CS101 Data Structures sample notes
+
+This bundled demo file exists only so the production showcase note metadata has a safe, resolvable URL.
