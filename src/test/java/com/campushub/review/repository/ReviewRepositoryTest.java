@@ -100,6 +100,24 @@ class ReviewRepositoryTest {
     }
 
     @Test
+    void shouldListApprovedReviewsWhenOptionalFiltersAreNull() {
+        Seed seed = seedReviewGraph("student-null-filters@example.com", "CSE105");
+        Review approved = review(seed);
+        reviewRepository.saveAndFlush(approved);
+        entityManager.clear();
+
+        var page = reviewRepository.findVisibleReviewsByProfessor(
+                seed.professor().getId(),
+                null,
+                null,
+                ReviewStatus.APPROVED,
+                org.springframework.data.domain.PageRequest.of(0, 10));
+
+        assertThat(page.getContent()).hasSize(1);
+        assertThat(page.getContent().getFirst().getId()).isEqualTo(approved.getId());
+    }
+
+    @Test
     void shouldAggregateOnlyApprovedReviews() {
         Seed seed = seedReviewGraph("student5@example.com", "CSE104");
         Review first = review(seed);

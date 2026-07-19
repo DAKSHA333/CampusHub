@@ -66,10 +66,17 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
      * @param pageable pagination information
      * @return associated courses
      */
-    @Query("""
-            select distinct professorCourse.course
-            from ProfessorCourse professorCourse
+    @Query(value = """
+            select distinct course
+            from Course course
+            join ProfessorCourse professorCourse on professorCourse.course = course
             where professorCourse.professor.id = :professorId
-            """)
+            """,
+            countQuery = """
+                    select count(distinct course.id)
+                    from Course course
+                    join ProfessorCourse professorCourse on professorCourse.course = course
+                    where professorCourse.professor.id = :professorId
+                    """)
     Page<Course> findByProfessorId(@Param("professorId") Long professorId, Pageable pageable);
 }

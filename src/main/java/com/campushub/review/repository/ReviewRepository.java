@@ -46,8 +46,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
             from Review review
             where review.professor.id = :professorId
               and review.status = :status
-              and (:courseId is null or review.course.id = :courseId)
-              and (:semester is null or lower(review.semester) = lower(:semester))
+              and (cast(:courseId as long) is null or review.course.id = :courseId)
+              and (cast(:semester as string) is null or lower(review.semester) = lower(cast(:semester as string)))
             """)
     Page<Review> findVisibleReviewsByProfessor(
             @Param("professorId") Long professorId,
