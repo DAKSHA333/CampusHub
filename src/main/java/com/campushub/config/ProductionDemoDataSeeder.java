@@ -47,6 +47,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -67,6 +68,11 @@ import java.util.UUID;
  */
 @Component
 @Profile("prod")
+@ConditionalOnProperty(
+        prefix = "app.production-demo-seed",
+        name = "enabled",
+        havingValue = "true"
+)
 public class ProductionDemoDataSeeder implements ApplicationRunner {
 
     public static final String CONFIRMATION_PHRASE = "I_UNDERSTAND";

@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,6 +44,9 @@ class ProductionDemoDataSeederTest {
 
     @Autowired
     private ProductionDemoDataSeeder seeder;
+
+    @Autowired
+    private ApplicationContext applicationContext;
 
     @Autowired
     private ProfessorRepository professorRepository;
@@ -81,7 +85,8 @@ class ProductionDemoDataSeederTest {
     private CommunityPollVoteRepository communityPollVoteRepository;
 
     @Test
-    void productionDemoSeedIsIdempotent() {
+    void productionDemoSeederBeanIsPresentWhenEnabledAndSeedIsIdempotent() {
+        assertThat(applicationContext.getBeansOfType(ProductionDemoDataSeeder.class)).hasSize(1);
         SeedCounts firstRun = counts();
 
         seeder.run(new DefaultApplicationArguments());

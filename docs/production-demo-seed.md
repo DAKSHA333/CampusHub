@@ -38,3 +38,32 @@ The seed is idempotent. Running it more than once reuses the same demo records i
 6. Redeploy or restart once more so the service returns to normal disabled startup.
 
 Do not leave the seed enabled after the demo data has been created.
+
+## Local One-Time Non-Web Run Against Neon
+
+For production-like seeding without waiting for Render web port detection, run the backend locally as a non-web process against Neon. Use the same production environment values you already use for Render, then add the one-time seed flags:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE="prod"
+$env:SPRING_DATASOURCE_URL="<Neon JDBC URL>"
+$env:SPRING_DATASOURCE_USERNAME="<Neon username>"
+$env:SPRING_DATASOURCE_PASSWORD="<Neon password>"
+$env:APP_JWT_SECRET="<production JWT secret>"
+$env:APP_JWT_ISSUER="CampusHub"
+$env:APP_JWT_ACCESS_TOKEN_TTL="15m"
+$env:APP_JWT_REFRESH_TOKEN_TTL="7d"
+$env:APP_CORS_ALLOWED_ORIGINS="https://campus-hub-rouge.vercel.app"
+$env:APP_PRODUCTION_DEMO_SEED_ENABLED="true"
+$env:APP_PRODUCTION_DEMO_SEED_CONFIRM="I_UNDERSTAND"
+
+mvn spring-boot:run "-Dspring-boot.run.arguments=--spring.main.web-application-type=none"
+```
+
+After the command logs `Production demo seed completed`, clear the seed variables:
+
+```powershell
+Remove-Item Env:\APP_PRODUCTION_DEMO_SEED_ENABLED
+Remove-Item Env:\APP_PRODUCTION_DEMO_SEED_CONFIRM
+```
+
+Do not paste real secrets into source files, shell history screenshots, issue comments, or chat messages.
