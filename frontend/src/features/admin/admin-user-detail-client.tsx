@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { ErrorState, LoadingState } from "@/components/ui/status";
 import { AdminBadge, adminRoles, formatDateTime } from "@/features/admin/components";
-import { getAdminUser, updateAdminUserRole, updateAdminUserStatus } from "@/lib/api/admin-users";
+import { getAdminUser, updateAdminUserRole, updateAdminUserStatus, updateAdminUserVerification } from "@/lib/api/admin-users";
 import { useAuth } from "@/lib/auth/auth-context";
 import { safeReturnTo } from "@/lib/auth/return-to";
 import { ApiClientError } from "@/types/api";
@@ -17,6 +17,7 @@ type DetailState = { loading: boolean; error: string | null; status?: number; da
 type DialogState =
   | { kind: "role"; nextRole: UserRole }
   | { kind: "status"; nextStatus: AdminUserStatus; destructive: boolean }
+  | { kind: "verification"; nextVerified: boolean }
   | null;
 
 export function AdminUserDetailClient({ userId }: { userId: number }) {
@@ -95,6 +96,7 @@ export function AdminUserDetailClient({ userId }: { userId: number }) {
   const user = state.data;
   const isSelf = auth.session?.user.uuid === user.uuid;
   const nextStatus: AdminUserStatus = user.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
+  const nextVerified = !user.verified;
 
   function requestRoleChange(event: React.MouseEvent<HTMLButtonElement>) {
     triggerRef.current = event.currentTarget;
@@ -116,6 +118,12 @@ export function AdminUserDetailClient({ userId }: { userId: number }) {
     setDialog({ kind: "status", nextStatus, destructive: nextStatus === "SUSPENDED" });
   }
 
+  function requestVerificationChange(event: React.MouseEvent<HTMLButtonElement>) {
+    triggerRef.current = event.currentTarget;
+    setMessage("");
+    setDialog({ kind: "verification", nextVerified });
+  }
+
   async function confirm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!dialog || submitting) return;
@@ -126,12 +134,18 @@ export function AdminUserDetailClient({ userId }: { userId: number }) {
     try {
       const result = dialog.kind === "role"
         ? await updateAdminUserRole(user.userId, dialog.nextRole)
-        : await updateAdminUserStatus(user.userId, dialog.nextStatus);
+        : dialog.kind === "status"
+          ? await updateAdminUserStatus(user.userId, dialog.nextStatus)
+          : await updateAdminUserVerification(user.userId, dialog.nextVerified);
       if (latestRequest.current !== requestId) return;
       setState({ loading: false, error: null, data: result });
       setSelectedRole(result.role);
       setDialog(null);
-      setMessage(dialog.kind === "role" ? "User role updated successfully." : "User status updated successfully.");
+      setMessage(dialog.kind === "role"
+        ? "User role updated successfully."
+        : dialog.kind === "status"
+          ? "User status updated successfully."
+          : "User verification updated successfully.");
       if (isSelf && result.role !== auth.session?.user.role) {
         auth.updateCurrentUser({ ...auth.session!.user, role: result.role });
       }
@@ -200,7 +214,7 @@ export function AdminUserDetailClient({ userId }: { userId: number }) {
 
       <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm" aria-labelledby="admin-actions-title">
         <h2 id="admin-actions-title" className="text-xl font-semibold text-slate-950">Admin actions</h2>
-        <div className="mt-4 grid gap-4 lg:grid-cols-[240px_auto_auto] lg:items-end">
+        <div className="mt-4 grid gap-4 lg:grid-cols-[240px_auto_auto_auto] lg:items-end">
           <label className="block">
             <span className="text-sm font-medium text-slate-800">New role</span>
             <select className="mt-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" onChange={(event) => setSelectedRole(event.target.value as UserRole)} value={selectedRole}>
@@ -210,6 +224,9 @@ export function AdminUserDetailClient({ userId }: { userId: number }) {
           <button className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={selectedRole === user.role || submitting} onClick={requestRoleChange} type="button">Apply role change</button>
           <button className={nextStatus === "SUSPENDED" ? "rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" : "rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"} disabled={(isSelf && nextStatus === "SUSPENDED") || submitting} onClick={requestStatusChange} type="button">
             {nextStatus === "SUSPENDED" ? "Suspend account" : "Reactivate account"}
+          </button>
+          <button className={nextVerified ? "rounded-md bg-campushub-teal px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" : "rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 disabled:opacity-50"} disabled={submitting} onClick={requestVerificationChange} type="button">
+            {nextVerified ? "Verify student" : "Remove verification"}
           </button>
         </div>
       </section>
@@ -253,11 +270,18 @@ function Field({ label, value }: { label: string; value: string | null | undefin
 }
 
 function dialogTitle(dialog: NonNullable<DialogState>): string {
-  return dialog.kind === "role" ? "Change role" : dialog.nextStatus === "SUSPENDED" ? "Suspend account" : "Reactivate account";
+  if (dialog.kind === "role") return "Change role";
+  if (dialog.kind === "verification") return dialog.nextVerified ? "Verify student" : "Remove verification";
+  return dialog.nextStatus === "SUSPENDED" ? "Suspend account" : "Reactivate account";
 }
 
 function dialogDescription(dialog: NonNullable<DialogState>, user: AdminUser): string {
   if (dialog.kind === "role") return `Change ${user.fullName}'s role from ${user.role} to ${dialog.nextRole}. Backend final-admin and self-demotion protections still apply.`;
+  if (dialog.kind === "verification") {
+    return dialog.nextVerified
+      ? `Verify ${user.fullName}'s college account. This unlocks verified-only write actions such as reviews, notes, events, listings, and reports.`
+      : `Remove ${user.fullName}'s college-account verification. Verified-only write actions will be blocked until the account is verified again.`;
+  }
   if (dialog.nextStatus === "SUSPENDED") return `Suspend ${user.fullName}. This affects login and token refresh according to backend account-status enforcement.`;
   return `Reactivate ${user.fullName}'s account.`;
 }

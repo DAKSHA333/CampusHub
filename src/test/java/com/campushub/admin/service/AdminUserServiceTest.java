@@ -132,6 +132,30 @@ class AdminUserServiceTest {
     }
 
     @Test
+    void changeVerificationShouldUpdateFlagAndAuditOnlyRealChanges() {
+        User actor = user(1L, "admin@example.com", Role.ADMIN, true);
+        User target = user(2L, "student@example.com", Role.STUDENT, true);
+        when(userRepository.findByEmailIgnoreCase("admin@example.com")).thenReturn(Optional.of(actor));
+        when(userRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(target));
+
+        var verified = adminUserService.changeVerification(2L, true, "admin@example.com");
+
+        assertThat(verified.verified()).isTrue();
+        ArgumentCaptor<AuditLog> audit = ArgumentCaptor.forClass(AuditLog.class);
+        verify(auditLogRepository).save(audit.capture());
+        assertThat(audit.getValue().getAction()).isEqualTo("ADMIN_USER_VERIFIED");
+        assertThat(audit.getValue().getTargetId()).isEqualTo(2L);
+
+        adminUserService.changeVerification(2L, true, "admin@example.com");
+        verify(auditLogRepository, org.mockito.Mockito.times(1)).save(any(AuditLog.class));
+
+        var unverified = adminUserService.changeVerification(2L, false, "admin@example.com");
+
+        assertThat(unverified.verified()).isFalse();
+        verify(auditLogRepository, org.mockito.Mockito.times(2)).save(any(AuditLog.class));
+    }
+
+    @Test
     void selfSuspensionAndMissingUserShouldFailWithoutAudit() {
         User actor = user(1L, "admin@example.com", Role.ADMIN, true);
         when(userRepository.findByEmailIgnoreCase("admin@example.com")).thenReturn(Optional.of(actor));

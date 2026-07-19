@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getAdminUser, listAdminUsers, updateAdminUserRole, updateAdminUserStatus } from "@/lib/api/admin-users";
+import { getAdminUser, listAdminUsers, updateAdminUserRole, updateAdminUserStatus, updateAdminUserVerification } from "@/lib/api/admin-users";
 import { tokenAdapter } from "@/lib/auth/token-adapter";
 
 describe("admin users API", () => {
@@ -19,12 +19,13 @@ describe("admin users API", () => {
     expect(fetchMock.mock.calls[1][0]).toMatch(/\/api\/v1\/admin\/users\/7$/);
   });
 
-  it("patches role and status endpoints", async () => {
+  it("patches role, status, and verification endpoints", async () => {
     tokenAdapter.setSession(session());
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(() => Promise.resolve(jsonResponse(user())));
 
     await updateAdminUserRole(7, "MODERATOR");
     await updateAdminUserStatus(7, "SUSPENDED");
+    await updateAdminUserVerification(7, true);
 
     expect(fetchMock).toHaveBeenNthCalledWith(1, expect.stringMatching(/\/api\/v1\/admin\/users\/7\/role$/), expect.objectContaining({
       method: "PATCH",
@@ -33,6 +34,10 @@ describe("admin users API", () => {
     expect(fetchMock).toHaveBeenNthCalledWith(2, expect.stringMatching(/\/api\/v1\/admin\/users\/7\/status$/), expect.objectContaining({
       method: "PATCH",
       body: JSON.stringify({ status: "SUSPENDED" })
+    }));
+    expect(fetchMock).toHaveBeenNthCalledWith(3, expect.stringMatching(/\/api\/v1\/admin\/users\/7\/verification$/), expect.objectContaining({
+      method: "PATCH",
+      body: JSON.stringify({ verified: true })
     }));
   });
 });

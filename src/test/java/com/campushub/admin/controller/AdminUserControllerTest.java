@@ -79,6 +79,8 @@ class AdminUserControllerTest {
                 .thenReturn(response(2L, Role.MODERATOR, AdminUserStatus.ACTIVE));
         when(adminUserService.changeStatus(eq(2L), eq(AdminUserStatus.SUSPENDED), eq("admin@example.com")))
                 .thenReturn(response(2L, Role.MODERATOR, AdminUserStatus.SUSPENDED));
+        when(adminUserService.changeVerification(eq(2L), eq(true), eq("admin@example.com")))
+                .thenReturn(verifiedResponse(2L, Role.MODERATOR, AdminUserStatus.ACTIVE, true));
 
         mockMvc.perform(patch("/api/v1/admin/users/2/role")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -100,8 +102,19 @@ class AdminUserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("SUSPENDED"));
 
+        mockMvc.perform(patch("/api/v1/admin/users/2/verification")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "verified": true
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.verified").value(true));
+
         verify(adminUserService).changeRole(2L, Role.MODERATOR, "admin@example.com");
         verify(adminUserService).changeStatus(2L, AdminUserStatus.SUSPENDED, "admin@example.com");
+        verify(adminUserService).changeVerification(2L, true, "admin@example.com");
     }
 
     @Test
@@ -153,6 +166,10 @@ class AdminUserControllerTest {
     }
 
     private AdminUserResponse response(Long userId, Role role, AdminUserStatus status) {
+        return verifiedResponse(userId, role, status, false);
+    }
+
+    private AdminUserResponse verifiedResponse(Long userId, Role role, AdminUserStatus status, boolean verified) {
         return new AdminUserResponse(
                 userId,
                 UUID.fromString("11111111-1111-1111-1111-11111111111" + userId),
@@ -163,7 +180,7 @@ class AdminUserControllerTest {
                 "3",
                 role,
                 status,
-                false,
+                verified,
                 status == AdminUserStatus.ACTIVE,
                 null,
                 Instant.parse("2026-07-12T00:00:00Z"),

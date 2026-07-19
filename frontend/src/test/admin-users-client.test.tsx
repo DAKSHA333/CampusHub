@@ -3,7 +3,7 @@ import type React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminUserDetailClient } from "@/features/admin/admin-user-detail-client";
 import { AdminUsersClient } from "@/features/admin/admin-users-client";
-import { getAdminUser, listAdminUsers, updateAdminUserRole, updateAdminUserStatus } from "@/lib/api/admin-users";
+import { getAdminUser, listAdminUsers, updateAdminUserRole, updateAdminUserStatus, updateAdminUserVerification } from "@/lib/api/admin-users";
 import { AuthProvider } from "@/lib/auth/auth-context";
 import { RouteGuard } from "@/lib/auth/route-guard";
 import { tokenAdapter } from "@/lib/auth/token-adapter";
@@ -24,7 +24,8 @@ vi.mock("@/lib/api/admin-users", () => ({
   listAdminUsers: vi.fn(),
   getAdminUser: vi.fn(),
   updateAdminUserRole: vi.fn(),
-  updateAdminUserStatus: vi.fn()
+  updateAdminUserStatus: vi.fn(),
+  updateAdminUserVerification: vi.fn()
 }));
 
 describe("admin user management frontend", () => {
@@ -37,6 +38,7 @@ describe("admin user management frontend", () => {
     vi.mocked(getAdminUser).mockResolvedValue(adminUser());
     vi.mocked(updateAdminUserRole).mockResolvedValue(adminUser({ role: "MODERATOR" }));
     vi.mocked(updateAdminUserStatus).mockResolvedValue(adminUser({ status: "SUSPENDED", enabled: false }));
+    vi.mocked(updateAdminUserVerification).mockResolvedValue(adminUser({ verified: true }));
   });
 
   afterEach(() => {
@@ -141,6 +143,22 @@ describe("admin user management frontend", () => {
     renderGuarded(<AdminUserDetailClient userId={7} />);
     await screen.findByRole("heading", { name: "Ada Admin" });
     expect(screen.getByRole("button", { name: "Suspend account" })).toBeDisabled();
+  });
+
+  it("verifies a student from the admin detail page", async () => {
+    tokenAdapter.setSession(session("ADMIN"));
+    vi.mocked(getAdminUser).mockResolvedValueOnce(adminUser({ role: "STUDENT", verified: false }));
+    renderGuarded(<AdminUserDetailClient userId={7} />);
+
+    await screen.findByRole("heading", { name: "Ada Admin" });
+    expect(screen.getByText("No")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Verify student" }));
+    expect(screen.getByRole("dialog", { name: "Verify student" })).toBeInTheDocument();
+    expect(screen.getByText(/unlocks verified-only write actions/i)).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Verify student" })).getByRole("button", { name: "Verify student" }));
+
+    await waitFor(() => expect(updateAdminUserVerification).toHaveBeenCalledWith(7, true));
+    expect(await screen.findByText("User verification updated successfully.")).toBeInTheDocument();
   });
 
   it("shows missing user and backend 403", async () => {

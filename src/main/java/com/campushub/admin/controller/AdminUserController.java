@@ -4,6 +4,7 @@ import com.campushub.admin.dto.AdminRoleUpdateRequest;
 import com.campushub.admin.dto.AdminStatusUpdateRequest;
 import com.campushub.admin.dto.AdminUserResponse;
 import com.campushub.admin.dto.AdminUserStatus;
+import com.campushub.admin.dto.AdminVerificationUpdateRequest;
 import com.campushub.admin.service.AdminUserService;
 import com.campushub.auth.entity.Role;
 import com.campushub.common.ApiResponse;
@@ -145,5 +146,31 @@ public class AdminUserController {
     ) {
         return ResponseEntity.ok(ApiResponse.success("User status updated successfully",
                 adminUserService.changeStatus(userId, request.status(), principal.getUsername())));
+    }
+
+    /**
+     * Changes a user's verification flag.
+     *
+     * @param userId target user id
+     * @param request verification update request
+     * @param principal acting admin
+     * @return updated user
+     */
+    @Operation(summary = "Change user verification", description = "ADMIN-only verification change. Verified users can access write workflows guarded by the college-account verification policy.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Verification updated"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Validation failed"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Authentication required"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "ADMIN role required"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "User not found")
+    })
+    @PatchMapping("/{userId}/verification")
+    public ResponseEntity<ApiResponse<AdminUserResponse>> changeVerification(
+            @PathVariable @Min(1) Long userId,
+            @Valid @RequestBody AdminVerificationUpdateRequest request,
+            @AuthenticationPrincipal UserDetails principal
+    ) {
+        return ResponseEntity.ok(ApiResponse.success("User verification updated successfully",
+                adminUserService.changeVerification(userId, request.verified(), principal.getUsername())));
     }
 }

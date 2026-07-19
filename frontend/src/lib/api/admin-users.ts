@@ -29,6 +29,14 @@ export function updateAdminUserStatus(userId: number, status: AdminUserStatus, s
   });
 }
 
+export function updateAdminUserVerification(userId: number, verified: boolean, signal?: AbortSignal) {
+  return authenticatedApiRequest<AdminUser>(`${basePath}/${userId}/verification`, {
+    method: "PATCH",
+    body: { verified },
+    signal
+  });
+}
+
 function queryString(params: Record<string, string | number | undefined>): string {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {

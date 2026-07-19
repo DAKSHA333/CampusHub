@@ -181,6 +181,36 @@ public class AdminUserService {
         }
     }
 
+    /**
+     * Changes a user's verified account flag.
+     *
+     * @param userId target user id
+     * @param verified new verified flag
+     * @param adminEmail acting admin email
+     * @return updated user
+     */
+    @Transactional
+    public AdminUserResponse changeVerification(Long userId, boolean verified, String adminEmail) {
+        try {
+            User actor = actingAdmin(adminEmail);
+            User target = lockedUser(userId);
+
+            if (target.isVerified() == verified) {
+                return adminUserMapper.toResponse(target);
+            }
+
+            boolean previousVerified = target.isVerified();
+            target.setVerified(verified);
+            audit(actor, verified ? "ADMIN_USER_VERIFIED" : "ADMIN_USER_UNVERIFIED", target, Map.of(
+                    "previousVerified", previousVerified,
+                    "newVerified", verified
+            ));
+            return adminUserMapper.toResponse(target);
+        } catch (PessimisticLockingFailureException exception) {
+            throw new ConflictException("User account changed concurrently");
+        }
+    }
+
     private Specification<User> searchSpec(String search) {
         if (search == null) {
             return null;
