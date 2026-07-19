@@ -13,6 +13,14 @@ import type { Course, Professor } from "@/types/academics";
 const defaultPageSize = 20;
 const maxPageSize = 100;
 const pageSizeOptions = [20, 50, 100];
+const departmentOptions = [
+  "Computer Engineering",
+  "Information Technology",
+  "Electronics and Communication",
+  "Mechanical Engineering",
+  "Civil Engineering",
+  "Electrical Engineering"
+];
 
 type CatalogKind = "professors" | "courses";
 
@@ -186,12 +194,14 @@ function CatalogClient<T>({
           </label>
           <label className="block">
             <span className="text-sm font-medium text-slate-800">Department</span>
-            <input
-              className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20"
+            <select
+              className="mt-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20"
               onChange={(event) => updateDepartment(event.target.value)}
-              placeholder="Computer Engineering"
               value={department}
-            />
+            >
+              <option value="">All departments</option>
+              {departmentOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
           </label>
           <label className="block">
             <span className="text-sm font-medium text-slate-800">Page size</span>

@@ -61,7 +61,10 @@ describe("catalog clients", () => {
       expect.any(AbortSignal)
     ));
 
-    fireEvent.change(screen.getByLabelText("Department"), { target: { value: "Computer Engineering" } });
+    const department = screen.getByLabelText("Department");
+    expect(department).toHaveDisplayValue("All departments");
+    expect(screen.getByRole("option", { name: "Computer Engineering" })).toBeInTheDocument();
+    fireEvent.change(department, { target: { value: "Computer Engineering" } });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/professors?name=Ada&department=Computer+Engineering", { scroll: false }));
     await waitFor(() => expect(listProfessors).toHaveBeenLastCalledWith(
       expect.objectContaining({ name: "Ada", department: "Computer Engineering", page: 0, size: 20 }),
