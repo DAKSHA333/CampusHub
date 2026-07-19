@@ -17,10 +17,12 @@ import com.campushub.placement.repository.PlacementEntryRepository;
 import com.campushub.professor.repository.ProfessorRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.ActiveProfiles;
+
+import java.time.Duration;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -87,9 +89,10 @@ class ProductionDemoDataSeederTest {
     @Test
     void productionDemoSeederBeanIsPresentWhenEnabledAndSeedIsIdempotent() {
         assertThat(applicationContext.getBeansOfType(ProductionDemoDataSeeder.class)).hasSize(1);
+        awaitSeedCompletion();
         SeedCounts firstRun = counts();
 
-        seeder.run(new DefaultApplicationArguments());
+        seeder.seedSynchronouslyForTest();
 
         assertThat(counts()).isEqualTo(firstRun);
         assertThat(firstRun.professors()).isEqualTo(5);
@@ -109,6 +112,22 @@ class ProductionDemoDataSeederTest {
                 .filter(post -> post.getStatus() == CommunityContentStatus.ACTIVE)
                 .findFirst())
                 .hasValueSatisfying(post -> assertThat(post.getVoteCount()).isEqualTo(3));
+    }
+
+    private void awaitSeedCompletion() {
+        Instant deadline = Instant.now().plus(Duration.ofSeconds(10));
+        while (Instant.now().isBefore(deadline)) {
+            if (counts().communityPosts() == 4) {
+                return;
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError("Interrupted while waiting for production demo seed.", ex);
+            }
+        }
+        throw new AssertionError("Production demo seed did not complete within the expected test window.");
     }
 
     private SeedCounts counts() {

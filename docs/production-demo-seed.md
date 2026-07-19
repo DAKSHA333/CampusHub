@@ -39,9 +39,9 @@ The seed is idempotent. Running it more than once reuses the same demo records i
 
 Do not leave the seed enabled after the demo data has been created.
 
-## Local One-Time Non-Web Run Against Neon
+## Local One-Time Run Against Neon
 
-For production-like seeding without waiting for Render web port detection, run the backend locally as a non-web process against Neon. Use the same production environment values you already use for Render, then add the one-time seed flags:
+For production-like seeding, run the backend locally as a normal web application against Neon. Use the same production environment values you already use for Render, then add the one-time seed flags:
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE="prod"
@@ -56,10 +56,10 @@ $env:APP_CORS_ALLOWED_ORIGINS="https://campus-hub-rouge.vercel.app"
 $env:APP_PRODUCTION_DEMO_SEED_ENABLED="true"
 $env:APP_PRODUCTION_DEMO_SEED_CONFIRM="I_UNDERSTAND"
 
-mvn spring-boot:run "-Dspring-boot.run.arguments=--spring.main.web-application-type=none"
+mvn spring-boot:run
 ```
 
-After the command logs `Production demo seed completed`, clear the seed variables:
+The application starts Tomcat normally, then schedules the seed after startup so the web port is not blocked by seed work. After the command logs `Production demo seed completed`, clear the seed variables:
 
 ```powershell
 Remove-Item Env:\APP_PRODUCTION_DEMO_SEED_ENABLED

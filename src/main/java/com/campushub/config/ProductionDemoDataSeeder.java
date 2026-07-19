@@ -41,16 +41,17 @@ import com.campushub.professor.entity.Professor;
 import com.campushub.professor.repository.ProfessorRepository;
 import com.campushub.user.entity.User;
 import com.campushub.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -73,7 +74,7 @@ import java.util.UUID;
         name = "enabled",
         havingValue = "true"
 )
-public class ProductionDemoDataSeeder implements ApplicationRunner {
+public class ProductionDemoDataSeeder implements ApplicationListener<ApplicationReadyEvent> {
 
     public static final String CONFIRMATION_PHRASE = "I_UNDERSTAND";
 
@@ -96,6 +97,7 @@ public class ProductionDemoDataSeeder implements ApplicationRunner {
     private final CommunityPollOptionRepository communityPollOptionRepository;
     private final CommunityPollVoteRepository communityPollVoteRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TransactionTemplate transactionTemplate;
     private final boolean enabled;
     private final String confirmation;
 
@@ -115,6 +117,7 @@ public class ProductionDemoDataSeeder implements ApplicationRunner {
             CommunityPollOptionRepository communityPollOptionRepository,
             CommunityPollVoteRepository communityPollVoteRepository,
             PasswordEncoder passwordEncoder,
+            PlatformTransactionManager transactionManager,
             @Value("${app.production-demo-seed.enabled:false}") boolean enabled,
             @Value("${app.production-demo-seed.confirm:}") String confirmation
     ) {
@@ -133,13 +136,13 @@ public class ProductionDemoDataSeeder implements ApplicationRunner {
         this.communityPollOptionRepository = communityPollOptionRepository;
         this.communityPollVoteRepository = communityPollVoteRepository;
         this.passwordEncoder = passwordEncoder;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.enabled = enabled;
         this.confirmation = confirmation;
     }
 
     @Override
-    @Transactional
-    public void run(ApplicationArguments args) {
+    public void onApplicationEvent(ApplicationReadyEvent event) {
         if (!enabled) {
             LOGGER.info("Production demo seed is disabled.");
             return;
@@ -149,6 +152,25 @@ public class ProductionDemoDataSeeder implements ApplicationRunner {
             return;
         }
 
+        Thread seedThread = new Thread(this::seedWithErrorHandling, "production-demo-data-seed");
+        seedThread.setDaemon(true);
+        seedThread.start();
+        LOGGER.info("Production demo seed scheduled after application startup.");
+    }
+
+    void seedSynchronouslyForTest() {
+        seedWithErrorHandling();
+    }
+
+    private void seedWithErrorHandling() {
+        try {
+            transactionTemplate.executeWithoutResult(status -> seedDemoData());
+        } catch (RuntimeException ex) {
+            LOGGER.error("Production demo seed failed. Application startup remains unaffected.", ex);
+        }
+    }
+
+    private void seedDemoData() {
         User demoStudent = user("demo.showcase.student@campushub.local", "Demo Showcase Student", Role.STUDENT, "Third Year");
         User demoPeer = user("demo.showcase.peer@campushub.local", "Demo Showcase Peer", Role.STUDENT, "Final Year");
 
