@@ -3,6 +3,7 @@ package com.campushub.course.controller;
 import com.campushub.course.dto.CourseResponse;
 import com.campushub.course.service.CourseQueryService;
 import com.campushub.exception.ResourceNotFoundException;
+import com.campushub.professor.dto.ProfessorResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -76,6 +77,22 @@ class CourseControllerTest {
     }
 
     @Test
+    void listCourseProfessorsShouldReturnPublicPaginatedResponse() throws Exception {
+        when(courseQueryService.findCourseProfessors(1L, 0, 5))
+                .thenReturn(new PageImpl<>(List.of(professorResponse()), PageRequest.of(0, 5), 1));
+
+        mockMvc.perform(get("/api/v1/courses/1/professors")
+                        .param("page", "0")
+                        .param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.content[0].fullName").value("Ada Lovelace"))
+                .andExpect(jsonPath("$.data.totalElements").value(1));
+
+        verify(courseQueryService).findCourseProfessors(1L, 0, 5);
+    }
+
+    @Test
     void courseEndpointsShouldRejectInvalidPaginationAndIds() throws Exception {
         mockMvc.perform(get("/api/v1/courses").param("page", "-1"))
                 .andExpect(status().isBadRequest())
@@ -88,6 +105,10 @@ class CourseControllerTest {
         mockMvc.perform(get("/api/v1/courses/0"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false));
+
+        mockMvc.perform(get("/api/v1/courses/1/professors").param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
     }
 
     private CourseResponse courseResponse() {
@@ -97,6 +118,22 @@ class CourseControllerTest {
                 "Data Structures",
                 "Computer Engineering",
                 4,
+                true,
+                Instant.parse("2026-07-11T00:00:00Z"),
+                Instant.parse("2026-07-11T00:00:00Z")
+        );
+    }
+
+    private ProfessorResponse professorResponse() {
+        return new ProfessorResponse(
+                1L,
+                "Ada Lovelace",
+                "Computer Engineering",
+                "Professor",
+                "ada@example.com",
+                "Algorithms",
+                null,
+                0,
                 true,
                 Instant.parse("2026-07-11T00:00:00Z"),
                 Instant.parse("2026-07-11T00:00:00Z")

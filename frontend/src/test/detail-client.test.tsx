@@ -5,7 +5,7 @@ import { CourseDetailClient } from "@/features/academics/course-detail-client";
 import { ProfessorDetailClient } from "@/features/academics/professor-detail-client";
 import { AuthProvider } from "@/lib/auth/auth-context";
 import { tokenAdapter } from "@/lib/auth/token-adapter";
-import { getCourse, getProfessor, listProfessorCourses } from "@/lib/api/academics";
+import { getCourse, getProfessor, listCourseProfessors, listProfessorCourses } from "@/lib/api/academics";
 import { createProfessorReview, getProfessorRatingSummary, listProfessorReviews } from "@/lib/api/reviews";
 import { createReport } from "@/lib/api/reports";
 import { ApiClientError } from "@/types/api";
@@ -24,6 +24,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/api/academics", () => ({
   getProfessor: vi.fn(),
   listProfessorCourses: vi.fn(),
+  listCourseProfessors: vi.fn(),
   getCourse: vi.fn()
 }));
 
@@ -45,6 +46,7 @@ describe("detail clients", () => {
     tokenAdapter.clearSession();
     vi.mocked(getProfessor).mockResolvedValue(professor());
     vi.mocked(listProfessorCourses).mockResolvedValue(page([course()]));
+    vi.mocked(listCourseProfessors).mockResolvedValue(page([professor()]));
     vi.mocked(getCourse).mockResolvedValue(course());
     vi.mocked(getProfessorRatingSummary).mockResolvedValue(summary());
     vi.mocked(listProfessorReviews).mockResolvedValue(page([review()]));
@@ -302,14 +304,40 @@ describe("detail clients", () => {
     await waitFor(() => expect(listProfessorCourses).toHaveBeenLastCalledWith(1, { page: 1, size: 20 }, expect.any(AbortSignal)));
   });
 
-  it("renders course details and documents the missing course-to-professors endpoint", async () => {
+  it("renders course details and associated professors from the backend", async () => {
     renderPublic(<CourseDetailClient courseId={2} />);
 
     expect(await screen.findByRole("heading", { name: "Data Structures" })).toBeInTheDocument();
     expect(screen.getByText("CS101")).toBeInTheDocument();
     expect(screen.getByText("Associated professors")).toBeInTheDocument();
-    expect(screen.getByText(/does not expose a course-to-professors endpoint/i)).toBeInTheDocument();
+    expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
+    expect(screen.queryByText(/does not expose a course-to-professors endpoint/i)).not.toBeInTheDocument();
+    expect(listCourseProfessors).toHaveBeenCalledWith(2, { page: 0, size: 20 }, expect.any(AbortSignal));
     expect(tokenAdapter.getSession()).toBeNull();
+  });
+
+  it("keeps course details visible when associated-professor loading fails and retries professors", async () => {
+    vi.mocked(listCourseProfessors)
+      .mockRejectedValueOnce(new Error("Professors failed"))
+      .mockResolvedValueOnce(page([professor({ fullName: "Grace Hopper" })]));
+
+    renderPublic(<CourseDetailClient courseId={2} />);
+
+    expect(await screen.findByRole("heading", { name: "Data Structures" })).toBeInTheDocument();
+    expect(await screen.findByText("Could not load professors")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry professors" }));
+    expect(await screen.findByText("Grace Hopper")).toBeInTheDocument();
+  });
+
+  it("paginates associated course professors with backend parameters", async () => {
+    vi.mocked(listCourseProfessors).mockResolvedValueOnce(page([professor()], { first: false, last: false, totalPages: 3 }));
+    renderPublic(<CourseDetailClient courseId={2} />);
+
+    await screen.findByText("Ada Lovelace");
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Associated professor pagination" })).getByRole("button", { name: "Next" }));
+
+    await waitFor(() => expect(listCourseProfessors).toHaveBeenLastCalledWith(2, { page: 1, size: 20 }, expect.any(AbortSignal)));
   });
 
   it("shows not-found for missing course", async () => {

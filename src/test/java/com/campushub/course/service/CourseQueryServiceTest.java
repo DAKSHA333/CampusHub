@@ -4,6 +4,9 @@ import com.campushub.course.entity.Course;
 import com.campushub.course.mapper.CourseMapper;
 import com.campushub.course.repository.CourseRepository;
 import com.campushub.exception.ResourceNotFoundException;
+import com.campushub.professor.entity.Professor;
+import com.campushub.professor.mapper.ProfessorMapper;
+import com.campushub.professor.repository.ProfessorRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,13 +35,17 @@ class CourseQueryServiceTest {
     @Mock
     private CourseRepository courseRepository;
 
+    @Mock
+    private ProfessorRepository professorRepository;
+
     private final CourseMapper courseMapper = new CourseMapper();
+    private final ProfessorMapper professorMapper = new ProfessorMapper();
 
     private CourseQueryService courseQueryService;
 
     @BeforeEach
     void setUp() {
-        courseQueryService = new CourseQueryService(courseRepository, courseMapper);
+        courseQueryService = new CourseQueryService(courseRepository, professorRepository, courseMapper, professorMapper);
     }
 
     @Test
@@ -75,6 +82,27 @@ class CourseQueryServiceTest {
                 .hasMessage("Course not found");
     }
 
+    @Test
+    void findCourseProfessorsShouldVerifyCourseExistsBeforeQueryingProfessors() {
+        when(courseRepository.existsById(2L)).thenReturn(true);
+        when(professorRepository.findByCourseId(eq(2L), any(PageRequest.class)))
+                .thenReturn(new PageImpl<>(List.of(professor(1L, "Ada Lovelace"))));
+
+        var result = courseQueryService.findCourseProfessors(2L, 0, 20);
+
+        assertThat(result.getContent()).extracting("fullName").containsExactly("Ada Lovelace");
+        verify(professorRepository).findByCourseId(eq(2L), any(PageRequest.class));
+    }
+
+    @Test
+    void findCourseProfessorsShouldThrow404WhenCourseDoesNotExist() {
+        when(courseRepository.existsById(99L)).thenReturn(false);
+
+        assertThatThrownBy(() -> courseQueryService.findCourseProfessors(99L, 0, 20))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Course not found");
+    }
+
     private Course course(Long id, String code, String title) {
         Course course = new Course();
         ReflectionTestUtils.setField(course, "id", id);
@@ -85,5 +113,16 @@ class CourseQueryServiceTest {
         course.setDepartment("Computer Engineering");
         course.setCredits(4);
         return course;
+    }
+
+    private Professor professor(Long id, String fullName) {
+        Professor professor = new Professor();
+        ReflectionTestUtils.setField(professor, "id", id);
+        ReflectionTestUtils.setField(professor, "createdAt", Instant.parse("2026-07-11T00:00:00Z"));
+        ReflectionTestUtils.setField(professor, "updatedAt", Instant.parse("2026-07-11T00:00:00Z"));
+        professor.setFullName(fullName);
+        professor.setDepartment("Computer Engineering");
+        professor.setDesignation("Professor");
+        return professor;
     }
 }

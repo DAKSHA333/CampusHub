@@ -5,6 +5,9 @@ import com.campushub.course.entity.Course;
 import com.campushub.course.mapper.CourseMapper;
 import com.campushub.course.repository.CourseRepository;
 import com.campushub.exception.ResourceNotFoundException;
+import com.campushub.professor.dto.ProfessorResponse;
+import com.campushub.professor.mapper.ProfessorMapper;
+import com.campushub.professor.repository.ProfessorRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,19 +27,31 @@ public class CourseQueryService {
     public static final int MAX_SIZE = 100;
 
     private static final Sort COURSE_SORT = Sort.by(Sort.Order.asc("code"), Sort.Order.asc("id"));
+    private static final Sort PROFESSOR_SORT = Sort.by(Sort.Order.asc("fullName"), Sort.Order.asc("id"));
 
     private final CourseRepository courseRepository;
+    private final ProfessorRepository professorRepository;
     private final CourseMapper courseMapper;
+    private final ProfessorMapper professorMapper;
 
     /**
      * Creates the service.
      *
      * @param courseRepository course repository
+     * @param professorRepository professor repository
      * @param courseMapper course mapper
+     * @param professorMapper professor mapper
      */
-    public CourseQueryService(CourseRepository courseRepository, CourseMapper courseMapper) {
+    public CourseQueryService(
+            CourseRepository courseRepository,
+            ProfessorRepository professorRepository,
+            CourseMapper courseMapper,
+            ProfessorMapper professorMapper
+    ) {
         this.courseRepository = courseRepository;
+        this.professorRepository = professorRepository;
         this.courseMapper = courseMapper;
+        this.professorMapper = professorMapper;
     }
 
     /**
@@ -77,6 +92,22 @@ public class CourseQueryService {
         return courseRepository.findById(id)
                 .map(courseMapper::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
+    }
+
+    /**
+     * Finds professors associated with a course.
+     *
+     * @param courseId course identifier
+     * @param page page index
+     * @param size page size
+     * @return associated professors
+     */
+    public Page<ProfessorResponse> findCourseProfessors(Long courseId, int page, int size) {
+        if (!courseRepository.existsById(courseId)) {
+            throw new ResourceNotFoundException("Course not found");
+        }
+        return professorRepository.findByCourseId(courseId, PageRequest.of(page, size, PROFESSOR_SORT))
+                .map(professorMapper::toResponse);
     }
 
     private String normalize(String value) {

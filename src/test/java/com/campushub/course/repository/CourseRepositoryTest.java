@@ -56,6 +56,26 @@ class CourseRepositoryTest {
                 .containsExactly("CS101", "CS204");
     }
 
+    @Test
+    void shouldFindProfessorsAssociatedWithCourseUsingStableProfessorSort() {
+        Course course = courseRepository.saveAndFlush(course("CS204", "Operating Systems"));
+        Professor grace = professorRepository.saveAndFlush(professor("Grace Hopper"));
+        Professor ada = professorRepository.saveAndFlush(professor("Ada Lovelace"));
+        professorRepository.saveAndFlush(professor("Unrelated Professor"));
+
+        professorCourseRepository.saveAndFlush(professorCourse(grace, course));
+        professorCourseRepository.saveAndFlush(professorCourse(ada, course));
+
+        var page = professorRepository.findByCourseId(
+                course.getId(),
+                PageRequest.of(0, 20, Sort.by(Sort.Order.asc("fullName"), Sort.Order.asc("id"))));
+
+        assertThat(page.getTotalElements()).isEqualTo(2);
+        assertThat(page.getContent())
+                .extracting(Professor::getFullName)
+                .containsExactly("Ada Lovelace", "Grace Hopper");
+    }
+
     private Professor professor(String name) {
         Professor professor = new Professor();
         professor.setFullName(name);

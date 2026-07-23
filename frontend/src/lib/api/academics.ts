@@ -14,6 +14,10 @@ export function listProfessorCourses(professorId: number, params: Pick<CatalogPa
   return apiRequest<PageResponse<Course>>(`/api/v1/professors/${professorId}/courses${queryString(params)}`, { signal });
 }
 
+export function listCourseProfessors(courseId: number, params: Pick<CatalogParams, "page" | "size"> = {}, signal?: AbortSignal) {
+  return apiRequest<PageResponse<Professor>>(`/api/v1/courses/${courseId}/professors${queryString(params)}`, { signal });
+}
+
 export function listCourses(params: CatalogParams = {}, signal?: AbortSignal) {
   return apiRequest<PageResponse<Course>>(`/api/v1/courses${queryString(params)}`, { signal });
 }

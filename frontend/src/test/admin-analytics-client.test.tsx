@@ -99,7 +99,7 @@ describe("admin analytics dashboard", () => {
     await screen.findByText("Total users");
     vi.mocked(getAdminAnalyticsSummary).mockClear();
 
-    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-07-20" } });
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: addDays(rangeForDays(30).to, 1) } });
     expect(await screen.findByText("From date must be before or equal to to date.")).toBeInTheDocument();
     expect(getAdminAnalyticsSummary).not.toHaveBeenCalled();
 
@@ -232,4 +232,10 @@ function rangeForDays(days: number) {
   const from = new Date(to);
   from.setUTCDate(to.getUTCDate() - days + 1);
   return { from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) };
+}
+
+function addDays(date: string, days: number) {
+  const value = new Date(`${date}T00:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
 }
