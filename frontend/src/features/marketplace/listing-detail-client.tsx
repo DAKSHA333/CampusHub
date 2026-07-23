@@ -45,7 +45,10 @@ export function ListingDetailClient({ listingId }: { listingId: number }) {
           <p className="text-sm text-slate-600">{listing.condition} - {listing.location ?? "Location not provided"}</p>
           <p className="text-sm text-slate-600">Seller: {listing.sellerName}</p>
           <p className="text-sm text-slate-600">Contact: {listing.contactValue ?? "Sign in with a verified account to reveal contact details."}</p>
-          {auth.status === "authenticated" ? <button className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" onClick={toggleFavorite} type="button">{listing.favoritedByCurrentUser ? "Remove favorite" : "Favorite"}</button> : <Link className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" href="/login">Sign in to contact seller</Link>}
+          <div className="flex flex-wrap gap-2">
+            {listing.ownedByCurrentUser ? <Link className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800" href={`/marketplace/${listing.id}/edit`}>Edit listing</Link> : null}
+            {auth.status === "authenticated" ? <button className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" onClick={toggleFavorite} type="button">{listing.favoritedByCurrentUser ? "Remove favorite" : "Favorite"}</button> : <Link className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" href="/login">Sign in to contact seller</Link>}
+          </div>
         </div>
       </article>
     </div>

@@ -41,7 +41,7 @@ export function MarketplaceClient({ mode = "public" }: { mode?: Mode }) {
       {state.data && state.data.content.length > 0 ? (
         <section className="space-y-4">
           <div className="grid gap-4 md:grid-cols-3">
-            {state.data.content.map((listing) => <ListingCard listing={listing} key={listing.id} />)}
+            {state.data.content.map((listing) => <ListingCard listing={listing} key={listing.id} showOwnerActions={mode === "mine"} />)}
           </div>
           <PaginationControls page={state.data.page} totalPages={state.data.totalPages} first={state.data.first} last={state.data.last} onPageChange={setPage} label="Marketplace pagination" />
         </section>
@@ -50,7 +50,7 @@ export function MarketplaceClient({ mode = "public" }: { mode?: Mode }) {
   );
 }
 
-export function ListingCard({ listing }: { listing: MarketplaceListing }) {
+export function ListingCard({ listing, showOwnerActions = false }: { listing: MarketplaceListing; showOwnerActions?: boolean }) {
   return (
     <article className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
       <div className="relative aspect-[4/3] bg-slate-100">
@@ -64,6 +64,12 @@ export function ListingCard({ listing }: { listing: MarketplaceListing }) {
         <p className="mt-2 text-sm text-slate-600">{listing.category} - {listing.condition}</p>
         <p className="mt-3 text-lg font-semibold text-slate-950">{listing.currency} {Number(listing.price).toFixed(2)}</p>
         <p className="mt-2 text-sm text-slate-600">{listing.favoriteCount} favorites</p>
+        {showOwnerActions ? (
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800" href={`/marketplace/${listing.id}`}>View</Link>
+            <Link className="rounded-md bg-slate-950 px-3 py-2 text-sm font-semibold text-white" href={`/marketplace/${listing.id}/edit`}>Edit listing</Link>
+          </div>
+        ) : null}
       </div>
     </article>
   );

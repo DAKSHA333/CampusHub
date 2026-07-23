@@ -28,6 +28,7 @@ public record MarketplaceListingResponse(
         MarketplaceListingStatus status,
         long favoriteCount,
         boolean favoritedByCurrentUser,
+        boolean ownedByCurrentUser,
         Instant createdAt,
         Instant updatedAt
 ) {

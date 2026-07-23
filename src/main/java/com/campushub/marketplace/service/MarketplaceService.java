@@ -186,8 +186,9 @@ public class MarketplaceService {
     private MarketplaceListingResponse toResponse(MarketplaceListing listing, User current) {
         boolean reveal = current != null && current.isVerified();
         boolean favorited = current != null && favoriteRepository.findByListingIdAndUserId(listing.getId(), current.getId()).isPresent();
+        boolean ownedByCurrentUser = current != null && listing.getSeller().getId().equals(current.getId());
         long favoriteCount = favoriteRepository.countByListingId(listing.getId());
-        return mapper.toResponse(listing, favoriteCount, favorited, reveal);
+        return mapper.toResponse(listing, favoriteCount, favorited, reveal, ownedByCurrentUser);
     }
 
     private void apply(MarketplaceListing listing, MarketplaceListingRequest request) {

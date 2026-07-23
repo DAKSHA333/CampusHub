@@ -11,7 +11,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class MarketplaceMapper {
 
-    public MarketplaceListingResponse toResponse(MarketplaceListing listing, long favoriteCount, boolean favorited, boolean revealContact) {
+    public MarketplaceListingResponse toResponse(
+            MarketplaceListing listing,
+            long favoriteCount,
+            boolean favorited,
+            boolean revealContact,
+            boolean ownedByCurrentUser
+    ) {
         return new MarketplaceListingResponse(
                 listing.getId(),
                 listing.getSeller().getFullName(),
@@ -28,6 +34,7 @@ public class MarketplaceMapper {
                 listing.getStatus(),
                 favoriteCount,
                 favorited,
+                ownedByCurrentUser,
                 listing.getCreatedAt(),
                 listing.getUpdatedAt()
         );

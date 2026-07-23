@@ -78,6 +78,7 @@ export type MarketplaceListing = {
   status: MarketplaceListingStatus;
   favoriteCount: number;
   favoritedByCurrentUser: boolean;
+  ownedByCurrentUser: boolean;
   createdAt: string;
   updatedAt: string;
 };
