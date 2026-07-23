@@ -26,12 +26,20 @@ export function CommunityPostDetailClient({ postId }: { postId: string }) {
     setLoading(true);
     Promise.all([getCommunityPost(postId, controller.signal), listCommunityComments(postId, controller.signal)])
       .then(([postResult, commentPage]) => {
+        if (controller.signal.aborted) return;
         setPost(postResult);
         setComments(commentPage.content);
         setError(null);
       })
-      .catch((caught: unknown) => setError(caught instanceof Error ? caught.message : "Unable to load post"))
-      .finally(() => setLoading(false));
+      .catch((caught: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(caught instanceof Error ? caught.message : "Unable to load post");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
     return () => controller.abort();
   }, [postId, session?.sessionToken]);
 
