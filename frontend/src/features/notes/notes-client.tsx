@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/status";
+import { EmptyState, ErrorState, SkeletonGrid, StatusBadge } from "@/components/ui/status";
 import { PaginationControls } from "@/features/academics/components";
 import { listNotes } from "@/lib/api/notes";
 import type { PageResponse } from "@/types/api";
@@ -33,16 +33,30 @@ export function NotesClient() {
         </label>
         <Link className="rounded-md bg-slate-950 px-4 py-2 text-center text-sm font-semibold text-white" href="/notes/new">Upload note</Link>
       </div>
-      {state.loading ? <LoadingState label="Loading notes" /> : null}
+      {state.loading ? <SkeletonGrid count={4} columns="md:grid-cols-2" /> : null}
       {state.error ? <ErrorState title="Could not load notes" description={state.error} /> : null}
-      {!state.loading && !state.error && state.data?.content.length === 0 ? <EmptyState title="No notes found" description="Try a different search or upload the first note." /> : null}
+      {!state.loading && !state.error && state.data?.content.length === 0 ? (
+        <EmptyState
+          title="No notes found"
+          description="Try a different search or upload the first note."
+          action={<Link className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" href="/notes/new">Upload note</Link>}
+        />
+      ) : null}
       {state.data && state.data.content.length > 0 ? (
         <section className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             {state.data.content.map((note) => (
-              <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm" key={note.id}>
-                <p className="text-xs font-semibold uppercase text-campushub-teal">{note.courseCode}</p>
-                <h2 className="mt-1 text-lg font-semibold text-slate-950"><Link href={`/notes/${note.id}`}>{note.title}</Link></h2>
+              <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-campushub-teal/40 hover:shadow-md" key={note.id}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex gap-4">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-cyan-50 text-sm font-bold text-cyan-700">NT</span>
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-campushub-teal">{note.courseCode}</p>
+                      <h2 className="mt-1 text-lg font-semibold text-slate-950"><Link className="hover:text-campushub-teal" href={`/notes/${note.id}`}>{note.title}</Link></h2>
+                    </div>
+                  </div>
+                  <StatusBadge tone={note.status === "ACTIVE" ? "success" : "neutral"}>{note.status}</StatusBadge>
+                </div>
                 <p className="mt-2 line-clamp-2 text-sm text-slate-600">{note.description ?? "No description provided."}</p>
                 <dl className="mt-4 grid gap-2 text-sm text-slate-600 sm:grid-cols-3">
                   <div><dt className="font-medium text-slate-950">Rating</dt><dd>{Number(note.averageRating).toFixed(1)} ({note.ratingCount})</dd></div>

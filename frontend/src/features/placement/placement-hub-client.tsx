@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/status";
+import { EmptyState, ErrorState, SkeletonGrid } from "@/components/ui/status";
 import { PaginationControls } from "@/features/academics/components";
 import { CompanyCard } from "@/features/placement/components";
 import { listCompanies } from "@/lib/api/placement";
@@ -97,7 +97,7 @@ export function PlacementHubClient() {
         </div>
       </section>
 
-      {state.loading ? <LoadingState label="Loading placement companies" /> : null}
+      {state.loading ? <SkeletonGrid count={4} columns="md:grid-cols-2" /> : null}
       {state.error ? (
         <div className="space-y-4">
           <ErrorState title="Could not load companies" description={state.error} />
@@ -105,7 +105,15 @@ export function PlacementHubClient() {
         </div>
       ) : null}
       {!state.loading && !state.error && state.page?.content.length === 0 ? (
-        <EmptyState title={hasFilters ? "No matching companies" : "No companies available"} description={hasFilters ? "Try a broader company name search." : "The backend returned an empty company directory."} />
+        <EmptyState
+          title={hasFilters ? "No matching companies" : "No companies available"}
+          description={hasFilters ? "Try a broader company name search." : "The backend returned an empty company directory."}
+          action={hasFilters ? (
+            <button className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" onClick={() => { setSearch(""); setPage(0); }} type="button">Clear filters</button>
+          ) : (
+            <Link className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" href="/placement/new">Share placement entry</Link>
+          )}
+        />
       ) : null}
       {!state.loading && !state.error && state.page && state.page.content.length > 0 ? (
         <section className="space-y-4" aria-label="Company results">

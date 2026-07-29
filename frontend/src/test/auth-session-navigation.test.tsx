@@ -38,6 +38,7 @@ describe("auth session and navigation", () => {
     render(<AuthProvider><AppShell><p>Dashboard</p></AppShell></AuthProvider>);
 
     expect(screen.getByText("STUDENT")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
     expect(screen.getByText("Profile")).toBeInTheDocument();
     expect(screen.queryByText("Moderation")).not.toBeInTheDocument();
     expect(screen.queryByText("Admin")).not.toBeInTheDocument();
@@ -60,7 +61,8 @@ describe("auth session and navigation", () => {
     vi.mocked(logout).mockRejectedValueOnce(new Error("offline"));
 
     render(<AuthProvider><AppShell><p>Secret dashboard</p></AppShell></AuthProvider>);
-    fireEvent.click(screen.getByRole("button", { name: "Logout" }));
+    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Logout" }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/login"));
     expect(tokenAdapter.getSession()).toBeNull();

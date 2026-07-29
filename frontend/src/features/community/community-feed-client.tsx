@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/status";
+import { EmptyState, ErrorState, SkeletonGrid } from "@/components/ui/status";
 import { CommunityPostCard, SessionPanel } from "@/features/community/community-components";
 import { createCommunitySession, listCommunityPosts, revokeCommunitySession } from "@/lib/api/community";
 import { communitySessionStore } from "@/lib/community-session";
@@ -53,9 +53,15 @@ export function CommunityFeedClient() {
           Create post
         </Link>
       </div>
-      {state.loading ? <LoadingState label="Loading Community feed" /> : null}
+      {state.loading ? <SkeletonGrid count={4} columns="md:grid-cols-2" /> : null}
       {state.error ? <ErrorState title="Could not load Community" description={state.error} /> : null}
-      {!state.loading && !state.error && state.page?.content.length === 0 ? <EmptyState title="No posts yet" description="Start the first pseudonymous discussion." /> : null}
+      {!state.loading && !state.error && state.page?.content.length === 0 ? (
+        <EmptyState
+          title="No posts yet"
+          description="Start the first pseudonymous discussion."
+          action={<Link className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" href="/community/new">Create post</Link>}
+        />
+      ) : null}
       {!state.loading && !state.error && state.page ? (
         <section className="grid gap-4" aria-label="Community posts">
           {state.page.content.map((post) => <CommunityPostCard post={post} key={post.publicId} />)}

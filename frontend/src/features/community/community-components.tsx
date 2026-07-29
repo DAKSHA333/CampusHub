@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { StatusBadge } from "@/components/ui/status";
 import type { CommunityPost } from "@/types/community";
 
 export function SessionPanel({ displayName, onJoin, onLeave, loading }: { displayName?: string; onJoin: () => void; onLeave: () => void; loading?: boolean }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm" aria-label="Community identity">
+    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm" aria-label="Community identity">
       {displayName ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -31,10 +32,11 @@ export function SessionPanel({ displayName, onJoin, onLeave, loading }: { displa
 
 export function CommunityPostCard({ post }: { post: CommunityPost }) {
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase text-slate-500">
-        <span className="rounded-full bg-campushub-teal/10 px-2 py-1 text-campushub-teal">{post.type}</span>
-        {post.ownedByCurrentSession ? <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-700">Owned by you</span> : null}
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-campushub-teal/40 hover:shadow-md">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="grid size-10 place-items-center rounded-lg bg-campushub-teal/10 text-sm font-bold text-campushub-teal">CM</span>
+        <StatusBadge tone={post.type === "POLL" ? "info" : post.type === "QUESTION" ? "warning" : "success"}>{post.type}</StatusBadge>
+        {post.ownedByCurrentSession ? <StatusBadge>Owned by you</StatusBadge> : null}
       </div>
       <h2 className="mt-3 text-xl font-semibold text-slate-950">
         <Link className="rounded-sm hover:text-campushub-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal" href={`/community/${post.publicId}`}>

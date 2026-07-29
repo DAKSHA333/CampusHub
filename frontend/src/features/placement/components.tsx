@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { StatusBadge } from "@/components/ui/status";
 import type { Company, PlacementEntry, PlacementEntryType } from "@/types/placement";
 
 export const placementEntryTypes: PlacementEntryType[] = ["OA", "INTERVIEW", "EXPERIENCE"];
 
 export function CompanyCard({ company }: { company: Company }) {
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-campushub-teal/40 hover:shadow-md">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+        <div className="flex gap-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-campushub-teal/10 text-sm font-bold text-campushub-teal">CO</span>
+          <div>
           <h2 className="text-lg font-semibold text-slate-950">
             <Link className="rounded-sm hover:text-campushub-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal" href={`/placement/companies/${company.id}`}>
               {company.name}
@@ -15,10 +18,9 @@ export function CompanyCard({ company }: { company: Company }) {
           </h2>
           <p className="mt-1 text-sm text-slate-600">{company.industry ?? "Industry not listed"}</p>
           {company.description ? <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{company.description}</p> : null}
+          </div>
         </div>
-        <span className="w-fit rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600">
-          {company.active ? "Active" : "Inactive"}
-        </span>
+        <StatusBadge tone={company.active ? "success" : "neutral"}>{company.active ? "Active" : "Inactive"}</StatusBadge>
       </div>
     </article>
   );
@@ -26,9 +28,11 @@ export function CompanyCard({ company }: { company: Company }) {
 
 export function PlacementEntryCard({ entry }: { entry: PlacementEntry }) {
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-campushub-teal/40 hover:shadow-md">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+        <div className="flex gap-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-amber-50 text-sm font-bold text-amber-700">PL</span>
+          <div>
           <p className="text-sm font-semibold uppercase text-campushub-teal">{entry.entryType}</p>
           <h2 className="mt-1 text-lg font-semibold text-slate-950">
             <Link className="rounded-sm hover:text-campushub-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal" href={`/placement/entries/${entry.id}`}>
@@ -36,10 +40,9 @@ export function PlacementEntryCard({ entry }: { entry: PlacementEntry }) {
             </Link>
           </h2>
           <p className="mt-1 text-sm text-slate-600">{compact([entry.company.name, entry.role, entry.graduationYear ? String(entry.graduationYear) : null])}</p>
+          </div>
         </div>
-        <span className="w-fit rounded-full bg-campushub-teal/10 px-3 py-1 text-sm font-semibold text-campushub-teal">
-          {entry.helpfulCount} helpful
-        </span>
+        <StatusBadge tone="info">{entry.helpfulCount} helpful</StatusBadge>
       </div>
       <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-700">{entry.content}</p>
       <dl className="mt-4 grid gap-2 text-sm text-slate-600 sm:grid-cols-3">

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-campushub-bg: #f7faf9;
+  --color-campushub-bg: #f4f4f0;
   --color-campushub-teal: #0f766e;
   --color-campushub-gold: #b7791f;
   --color-campushub-ink: #0f172a;
@@ -18,6 +18,12 @@ html {
 body {
   margin: 0;
   background: var(--color-campushub-bg);
+  color: var(--color-campushub-ink);
+}
+
+::selection {
+  background: #facc15;
+  color: #0f172a;
 }
 
 @media (prefers-reduced-motion: reduce) {

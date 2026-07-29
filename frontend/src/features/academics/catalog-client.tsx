@@ -6,7 +6,7 @@ import type React from "react";
 import { listCourses, listProfessors } from "@/lib/api/academics";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { CourseCard, PaginationControls, ProfessorCard } from "@/features/academics/components";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/status";
+import { EmptyState, ErrorState, SkeletonGrid } from "@/components/ui/status";
 import type { PageResponse } from "@/types/api";
 import type { Course, Professor } from "@/types/academics";
 
@@ -223,7 +223,7 @@ function CatalogClient<T>({
         </div>
       </div>
 
-      {state.loading ? <LoadingState label={`Loading ${title.toLowerCase()}`} /> : null}
+      {state.loading ? <SkeletonGrid count={4} columns="md:grid-cols-2" /> : null}
       {state.error ? (
         <div className="space-y-4">
           <ErrorState title={`Could not load ${title.toLowerCase()}`} description={state.error} />
@@ -240,6 +240,9 @@ function CatalogClient<T>({
         <EmptyState
           title={hasFilters ? `No matching ${kind}` : `No ${kind} available`}
           description={hasFilters ? "Try clearing filters or using a broader search." : "The backend returned an empty catalog page."}
+          action={hasFilters ? (
+            <button className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" onClick={clearFilters} type="button">Clear filters</button>
+          ) : null}
         />
       ) : null}
       {!state.loading && !state.error && state.page && state.page.content.length > 0 ? (
