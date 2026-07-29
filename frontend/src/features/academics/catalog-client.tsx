@@ -181,21 +181,21 @@ function CatalogClient<T>({
 
   return (
     <section className="space-y-6" aria-labelledby={`${kind}-heading`}>
-      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-[28px] border border-slate-200/90 bg-white/80 p-5 shadow-[0_14px_42px_rgba(42,64,95,0.09)] backdrop-blur">
         <div className="grid gap-4 md:grid-cols-[1fr_260px_140px_auto] md:items-end">
           <label className="block">
-            <span className="text-sm font-medium text-slate-800">{searchLabel}</span>
+            <span className="text-sm font-semibold text-[#172033]">{searchLabel}</span>
             <input
-              className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20"
+              className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm shadow-[0_10px_24px_rgba(42,64,95,0.06)] focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20"
               onChange={(event) => updateSearch(event.target.value)}
               placeholder={searchPlaceholder}
               value={search}
             />
           </label>
           <label className="block">
-            <span className="text-sm font-medium text-slate-800">Department</span>
+            <span className="text-sm font-semibold text-[#172033]">Department</span>
             <select
-              className="mt-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20"
+              className="mt-2 w-full rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-sm shadow-[0_10px_24px_rgba(42,64,95,0.06)] focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20"
               onChange={(event) => updateDepartment(event.target.value)}
               value={department}
             >
@@ -204,9 +204,9 @@ function CatalogClient<T>({
             </select>
           </label>
           <label className="block">
-            <span className="text-sm font-medium text-slate-800">Page size</span>
+            <span className="text-sm font-semibold text-[#172033]">Page size</span>
             <select
-              className="mt-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20"
+              className="mt-2 w-full rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-sm shadow-[0_10px_24px_rgba(42,64,95,0.06)] focus:border-campushub-teal focus:outline-none focus:ring-2 focus:ring-campushub-teal/20"
               onChange={(event) => updateSize(event.target.value)}
               value={size}
             >
@@ -214,7 +214,7 @@ function CatalogClient<T>({
             </select>
           </label>
           <button
-            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal"
+            className="rounded-full border border-slate-200 bg-white/90 px-5 py-3 text-sm font-semibold text-[#172033] shadow-[0_10px_24px_rgba(42,64,95,0.08)] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal"
             onClick={clearFilters}
             type="button"
           >
@@ -228,7 +228,7 @@ function CatalogClient<T>({
         <div className="space-y-4">
           <ErrorState title={`Could not load ${title.toLowerCase()}`} description={state.error} />
           <button
-            className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal"
+            className="rounded-full bg-[#172033] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_34px_rgba(23,32,51,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-campushub-teal"
             onClick={() => setReloadKey((current) => current + 1)}
             type="button"
           >
@@ -241,13 +241,13 @@ function CatalogClient<T>({
           title={hasFilters ? `No matching ${kind}` : `No ${kind} available`}
           description={hasFilters ? "Try clearing filters or using a broader search." : "The backend returned an empty catalog page."}
           action={hasFilters ? (
-            <button className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white" onClick={clearFilters} type="button">Clear filters</button>
+            <button className="rounded-full bg-[#172033] px-5 py-3 text-sm font-bold text-white" onClick={clearFilters} type="button">Clear filters</button>
           ) : null}
         />
       ) : null}
       {!state.loading && !state.error && state.page && state.page.content.length > 0 ? (
         <div className="space-y-4">
-          <p className="text-sm text-slate-600" aria-live="polite">
+          <p className="text-sm text-[#66758A]" aria-live="polite">
             Showing {state.page.content.length} of {state.page.totalElements} results
           </p>
           <div className="grid gap-4">{state.page.content.map((item, index) => <div key={itemKey(item, index)}>{renderItem(item)}</div>)}</div>
